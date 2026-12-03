@@ -85,9 +85,9 @@ namespace PirateSlop
             float scale = Mathf.Min(1f, Mathf.Min(Screen.width / 760f, Screen.height / 560f));
             GUI.matrix = Matrix4x4.TRS(new Vector3(Screen.width * .5f, Screen.height * .5f, 0), Quaternion.identity, Vector3.one * scale);
             PirateHudStyle.Fill(new Rect(-Screen.width / scale, -Screen.height / scale, Screen.width * 2f / scale, Screen.height * 2f / scale), new Color(0, 0, 0, .65f));
-            PirateHudStyle.Fill(new Rect(-340, -245, 680, 490), new Color(.025f, .05f, .065f, .98f));
-            PirateHudStyle.Label(new Rect(-320, -222, 640, 38), "ВЗЛОМ СУНДУКА", PirateHudStyle.Gold, true);
-            PirateHudStyle.Label(new Rect(-310, -185, 620, 32), "Найди угол, при котором замок свободно поворачивается", PirateHudStyle.Paper);
+            PirateHudStyle.Brush(new Rect(-382, -271, 764, 542), new Color(.021f, .041f, .052f, .96f));
+            BrassHud.Label(new Rect(-320, -222, 640, 38), Localization.T("Замок сундука"), BrassHud.Ivory, 30, FontStyle.Bold);
+            BrassHud.Line(new Vector2(-76, -180), new Vector2(76, -180), BrassHud.Brass, 1f);
             var center = new Vector2(0, -12);
             LockCircle(center, 106, 12, new Color(.30f, .24f, .13f));
             LockCircle(center, 87, 8, PirateHudStyle.Gold);
@@ -112,8 +112,8 @@ namespace PirateSlop
             LockLine(end, end + new Vector2(12f, 5f), 4, PirateHudStyle.Paper);
             string feedback = chest.LockStress > .25f ? "ЗАЕДАЕТ — отпусти ЛКМ и измени угол" : lockpickPressing ? "Проверяешь замок…" : "Мышь / A, D — угол отмычки";
             PirateHudStyle.Label(new Rect(-300, 112, 600, 28), feedback, chest.LockStress > .25f ? new Color(1f, .42f, .28f) : PirateHudStyle.Paper);
-            PirateHudStyle.Bar(new Rect(-210, 155, 420, 18), chest.LockStress, Color.Lerp(PirateHudStyle.Gold, Color.red, chest.LockStress));
-            PirateHudStyle.Label(new Rect(-280, 176, 560, 27), "Отмычки: " + chest.LockPicks + " / 3 · Напряжение: " + Mathf.RoundToInt(chest.LockStress * 100f) + "%", PirateHudStyle.Muted);
+            BrassHud.Rule(new Rect(-94, 155, 188, 4), chest.LockStress, Color.Lerp(BrassHud.Brass, BrassHud.Danger, chest.LockStress));
+            BrassHud.Label(new Rect(-280, 170, 560, 27), Localization.F("Отмычки {0}/3", chest.LockPicks), BrassHud.Ivory, 16);
             PirateHudStyle.Label(new Rect(-320, 208, 640, 28), "Удерживай ЛКМ / пробел — повернуть · Q / E / Esc — выйти", PirateHudStyle.Paper);
             GUI.matrix = oldMatrix;
             GUI.color = oldColor;

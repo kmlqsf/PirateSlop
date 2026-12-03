@@ -104,7 +104,13 @@ namespace PirateSlop.Ships
                     else held.Ship.PullBell(pending, true);
                     pending = Vector2.zero; nextSend = Time.unscaledTime + .05f;
                 }
-                ContextPrompt.Offer(held.Kind == ShipV3TargetKind.Bell ? "Удерживайте ЛКМ и двигайте мышь — качать язычок" : held.Kind == ShipV3TargetKind.Dispenser ? "Удерживайте ЛКМ и тяните мышь вниз — выдать ядро" : "Удерживайте ЛКМ и двигайте мышь — открывать или закрывать", 80);
+                string action = held.Kind switch
+                {
+                    ShipV3TargetKind.Bell => "Качать язычок",
+                    ShipV3TargetKind.Dispenser => "↓ Потянуть рычаг",
+                    _ => "↔ Двигать дверь"
+                };
+                ContextPrompt.OfferAt(grip, grip.position, Localization.T(action), priority: 80, whileWorking: true);
                 return;
             }
             if (!motor.InputActive || motor.LocomotionLocked) { hovered = null; return; }
@@ -122,31 +128,43 @@ namespace PirateSlop.Ships
             }
             if (hovered == null || hovered.Ship == null || !hovered.Ship.IsSpawned)
             {
-                if (nearbyDice != null) ContextPrompt.Offer("F — сыграть в кости\n" + nearbyDice.DiceSummary(), 75);
+                if (nearbyDice != null) ContextPrompt.OfferAt(nearbyDice.DiceTable, nearbyDice.DiceTable.position, Localization.T("Сыграть в кости"), KeyBindings.Label(GameAction.Carry), priority: 15);
                 return;
             }
             if (hovered.Kind == ShipV3TargetKind.Lantern)
             {
-                ContextPrompt.Offer("E — включить или выключить фонарь", 75);
+                ContextPrompt.OfferAt(hovered.transform, hovered.transform.position, Localization.T("Переключить фонарь"), KeyBindings.Label(GameAction.Use), priority: 75);
                 if (keys[KeyBindings.Use].wasPressedThisFrame) { consumedFrame = Time.frameCount; hovered.Ship.ToggleLantern(hovered.Index); }
             }
             else if (hovered.Kind == ShipV3TargetKind.Dice)
             {
-                if (nearbyDice != null) ContextPrompt.Offer("F — сыграть в кости\n" + nearbyDice.DiceSummary(), 75);
+                if (nearbyDice != null) ContextPrompt.OfferAt(nearbyDice.DiceTable, nearbyDice.DiceTable.position, Localization.T("Сыграть в кости"), KeyBindings.Label(GameAction.Carry), priority: 75);
             }
             else if (hovered.Kind == ShipV3TargetKind.Candle)
             {
                 if (nearbyDice == hovered.Ship)
                 {
-                    ContextPrompt.Offer((hovered.Ship.CandleBurning ? "E — погасить свечу" : "E — зажечь свечу") + "\nF — сыграть в кости\n" + nearbyDice.DiceSummary(), 75);
+                    ContextPrompt.OfferAt(hovered.transform, hovered.transform.position,
+                        Localization.T(hovered.Ship.CandleBurning ? "Погасить свечу" : "Зажечь свечу"), KeyBindings.Label(GameAction.Use), priority: 75);
                     if (keys[KeyBindings.Use].wasPressedThisFrame) { consumedFrame = Time.frameCount; hovered.Ship.ToggleCandle(); }
                 }
             }
             else
             {
                 if (hovered.Kind == ShipV3TargetKind.Dispenser && hovered.Ship.DispenserCooling)
-                { ContextPrompt.Offer("Рычаг возвращается — подождите", 75); return; }
-                ContextPrompt.Offer(hovered.Kind == ShipV3TargetKind.Bell ? "ЛКМ — взять верёвку рынды" : hovered.Kind == ShipV3TargetKind.Dispenser ? "ЛКМ — взять рычаг выдачи ядер" : "Удерживать ЛКМ — двигать дверь", 75);
+                {
+                    ContextPrompt.OfferAt(hovered.transform, hovered.transform.position, Localization.T("Рычаг возвращается"), priority: 75);
+                    return;
+                }
+                var grip = hovered.Kind == ShipV3TargetKind.Door ? hovered.Ship.DoorGrip :
+                    hovered.Kind == ShipV3TargetKind.Dispenser ? hovered.Ship.DispenserGrip : hovered.Ship.BellGrip;
+                string action = hovered.Kind switch
+                {
+                    ShipV3TargetKind.Bell => "Взять верёвку рынды",
+                    ShipV3TargetKind.Dispenser => "Взять рычаг",
+                    _ => "Двигать дверь"
+                };
+                if (grip != null) ContextPrompt.OfferAt(grip, grip.position, Localization.T(action), "ЛКМ", priority: 75);
                 if (mouse.leftButton.wasPressedThisFrame)
                 {
                     held = hovered; pending = Vector2.zero;

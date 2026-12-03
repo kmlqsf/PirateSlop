@@ -100,6 +100,14 @@ namespace PirateSlop
             loaded.transform.localPosition = loadStart;
         }
 
+        public bool AtMuzzle(Vector3 point)
+        {
+            if (Muzzle == null) return false;
+            Vector3 offset = point - Muzzle.position;
+            float depth = Vector3.Dot(offset, Muzzle.forward);
+            return depth >= -.12f && depth <= .85f && (offset - depth * Muzzle.forward).sqrMagnitude <= .42f * .42f;
+        }
+
         public bool CanLoadFrom(Vector3 point)
         {
             if (Muzzle == null || Vector3.Distance(point, Muzzle.position) > LoadRadius) return false;
@@ -313,10 +321,10 @@ namespace PirateSlop
             if (IsLoading && loaded != null)
             {
                 float t = Mathf.Clamp01((Time.time - loadStarted) / LoadSeconds);
-                float approach = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(t / .7f));
-                loaded.transform.localPosition = t < .7f
-                    ? Vector3.Lerp(loadStart, Vector3.forward * .45f, approach) + Muzzle.InverseTransformVector(Vector3.up * (Mathf.Sin(approach * Mathf.PI) * .18f))
-                    : Vector3.Lerp(Vector3.forward * .45f, Vector3.back * .5f, Mathf.SmoothStep(0f, 1f, (t - .7f) / .3f));
+                float approach = Mathf.SmoothStep(0f, 1f, t);
+                Vector3 lip = Vector3.forward * .23f;
+                loaded.transform.localPosition = Vector3.Lerp(Vector3.Lerp(loadStart, lip, approach),
+                    Vector3.Lerp(lip, Vector3.back * .5f, approach), approach);
 #if UNITY_EDITOR || PIRATESLOP_UPPER_DESTRUCTION_V2
                 if (UpperController != null) loaded.transform.position = Vector3.Lerp(loaded.transform.position, UpperController.WeaponVisualPoint(Index, loaded.transform.position), approach);
 #endif

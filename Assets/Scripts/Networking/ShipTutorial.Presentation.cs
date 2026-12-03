@@ -118,17 +118,14 @@ namespace PirateSlop.Networking
             dialogueFrame = Time.frameCount;
             float x = Mathf.Clamp(dialoguePosition.x, 12f, width - boxWidth - 12f);
             float y = Mathf.Clamp(dialoguePosition.y, 20f, height - boxHeight - 24f);
-            var box = new Rect(x,y,boxWidth,boxHeight);
-            Panel(new Rect(x+2,y+4,boxWidth,boxHeight),new Color(0,0,0,.38f),14);
-            Panel(box,new Color(.56f,.41f,.22f,.98f),14);
-            Panel(new Rect(x+1.5f,y+1.5f,boxWidth-3,boxHeight-3),new Color(.065f,.115f,.12f,.97f),13);
+            PirateHudStyle.Brush(new Rect(x - 28, y - 10, boxWidth + 56, boxHeight + 22), new Color(.025f,.052f,.06f,.96f));
+            BrassHud.Line(new Vector2(x + 16, y + 31), new Vector2(x + boxWidth - 16, y + 31), BrassHud.Brass, 1);
             float tail = Mathf.Clamp(pin.x,x+16,x+boxWidth-16);
             if (visible && !(step == Lesson.Helm && usedWheel))
             {
-                var saved = GUI.matrix;
-                GUIUtility.RotateAroundPivot(45,new Vector2(tail,y+boxHeight-2));
-                Panel(new Rect(tail-5,y+boxHeight-7,10,10),new Color(.065f,.115f,.12f),1);
-                GUI.matrix = saved;
+                Vector2 point = new(tail, y + boxHeight + 2);
+                BrassHud.Line(point, point + Vector2.down * 9, BrassHud.Brass, 1f);
+                BrassHud.HollowDiamond(point + Vector2.down * 11, 3, BrassHud.Brass);
             }
             GUI.Label(new Rect(x+16,y+8,boxWidth-32,23),Localization.T("КОРАБЕЛЬНАЯ ОБЕЗЬЯНКА"),speaker);
             GUI.Label(new Rect(x+16,y+34,boxWidth-32,boxHeight-36),line,dialogue);

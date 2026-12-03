@@ -426,25 +426,28 @@ namespace PirateSlop.Networking
             {
                 if (inventory.PlankSelected)
                 {
-                    string hint = PlankTargetAvailable ? "Зажмите ЛКМ на пробоине на 0,8 с · 1 доска за 1 блок" : "Наведитесь на подсвеченную пробоину";
-#if UNITY_EDITOR || PIRATESLOP_UPPER_DESTRUCTION_V2
-                    if (PlankTargetAvailable && aimedFragment == -1) hint = "Зажмите ЛКМ у основания · 1 доска за 1 блок мачты";
-#endif
-                    ContextPrompt.Offer(hint, aimed != null ? 50 : 5);
-                    if (localPlankShip != null)
-                    {
-                        PirateHudStyle.RepairRing(new Vector2(Screen.width * .5f, Screen.height * .5f), (Time.time - localPlankStarted) / PlankRepairSeconds);
-                    }
+                    if (!PlankTargetAvailable) return;
+                    float progress = localPlankShip != null ? (Time.time - localPlankStarted) / PlankRepairSeconds : -1;
+                    ContextPrompt.OfferAt(aimed.Owner.transform, aimedPoint, Localization.T(progress < 0 ? "Держать · Установить доску" : "Установка доски"),
+                        progress < 0 ? "ЛКМ" : null, progress, 50);
+                    return;
                 }
-                else if (aimedHarpoon != null)
-                    ContextPrompt.Offer($"ЛКМ — починить гарпунную пушку ({3 - aimedHarpoon.RepairStrikes} удара)", 50);
-                else
+                if (aimedHarpoon != null)
+                {
+                    ContextPrompt.OfferAt(aimedHarpoon.transform, aimedHarpoonPoint,
+                        Localization.F("Починить гарпун · удары: {0}", 3 - aimedHarpoon.RepairStrikes), "ЛКМ", priority: 50);
+                    return;
+                }
+                if (aimed == null) return;
 #if UNITY_EDITOR || PIRATESLOP_UPPER_DESTRUCTION_V2
-                    if (aimed != null && aimedFragment == -1 && aimed.Owner.Upper != null && aimed.Owner.Upper.MastAssembly(aimed.SectionId, out int mastIndex))
-                        ContextPrompt.Offer($"ЛКМ у основания — поднять мачту ({Experimental.UpperDestructionV2.MastRepairStrikes - aimed.Owner.Upper.MastRepairProgress(mastIndex)} ударов)", 50);
-                    else
+                if (aimedFragment == -1 && aimed.Owner.Upper != null && aimed.Owner.Upper.MastAssembly(aimed.SectionId, out int mastIndex))
+                {
+                    ContextPrompt.OfferAt(aimed.Owner.transform, aimedPoint,
+                        Localization.F("Поднять мачту · удары: {0}", Experimental.UpperDestructionV2.MastRepairStrikes - aimed.Owner.Upper.MastRepairProgress(mastIndex)), "ЛКМ", priority: 50);
+                    return;
+                }
 #endif
-                    ContextPrompt.Offer(aimed != null ? "ЛКМ — починить 1 блок за 3 удара" : "Наведитесь на подсвеченную повреждённую часть", aimed != null ? 50 : 5);
+                ContextPrompt.OfferAt(aimed.Owner.transform, aimedPoint, Localization.T("Починить · 3 удара на блок"), "ЛКМ", priority: 50);
             }
         }
         void OnDestroy() { if (model != null) Destroy(model); if (plankModel != null) Destroy(plankModel); if (highlight != null) Destroy(highlight); if (surfaceHighlight != null) Destroy(surfaceHighlight); }

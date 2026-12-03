@@ -30,7 +30,7 @@ namespace PirateSlop
         float selectionShownAt;
         string actionMessage;
         float messageUntil;
-        public void ShowMessage(string message) { actionMessage = message; messageUntil = Time.unscaledTime + 3f; }
+        public void ShowMessage(string message) { ammoRejectUntil = 0; actionMessage = message; messageUntil = Time.unscaledTime + 3f; }
         NetworkLootChest openChest;
         float nextLootInput;
         Cannonball aimedBall;
@@ -70,20 +70,23 @@ namespace PirateSlop
             if (CannonAmmo.IsBall(item)) return FindAmmoSlot(item) >= 0;
             return StackSlot(item) >= 0;
         }
-        public string FullInventoryHint
-        {
-            get
-            {
-                var item = ItemAt(SelectedSlot);
-                if (item == InventoryItem.None) return "Инвентарь обновляется…";
-                int count = ItemCount(SelectedSlot);
-                return "Инвентарь заполнен · G — положить " + InventoryIcons.ItemName(item) + (count > 1 ? " (1 из " + count + ") · Слот останется занят — выбери одиночный предмет" : " · Освободится слот " + (SelectedSlot + 1));
-            }
-        }
+        float ammoRejectUntil;
+        int rejectedAmmoSlot;
+        public bool SelectionHintVisible => Time.unscaledTime - selectionShownAt < 2.5f;
+        public string FullInventoryHint => Localization.T("Инвентарь заполнен");
         public string CannotFitHint(InventoryItem item)
         {
             if (!CannonAmmo.IsBall(item)) return FullInventoryHint;
-            return SlotUpgrade(UpgradeEffect.ExtraAmmoSlot) ? "СЛОТЫ ЯДЕР: 7 и 9 · оба заполнены или содержат другой тип · G — положить выбранное ядро" : "СЛОТ ЯДЕР " + BallCount(AmmoSlot) + "/2 · " + (BallCount(AmmoSlot) >= AmmoCapacity ? "Нет места" : "Уже хранится другой тип") + ": " + InventoryIcons.ItemName(BallItem(AmmoSlot)) + " · 7 — выбрать ядра · G — положить выбранное ядро";
+            int capacity = IsAmmoSlot(ExtraAmmoSlot) ? AmmoCapacity * 2 : AmmoCapacity;
+            int count = BallCount(AmmoSlot) + BallCount(ExtraAmmoSlot);
+            return count == capacity ? Localization.F("Ядра {0}/{1}", count, capacity) : Localization.T("В слоте ядра другого типа");
+        }
+        public void RejectPickup(InventoryItem item)
+        {
+            ShowMessage(CannotFitHint(item));
+            if (!CannonAmmo.IsBall(item)) return;
+            rejectedAmmoSlot = IsAmmoSlot(SelectedSlot) ? SelectedSlot : AmmoSlot;
+            ammoRejectUntil = messageUntil;
         }
         public bool CanSwapItem(InventoryItem incoming)
         {
@@ -101,7 +104,8 @@ namespace PirateSlop
             if (item == InventoryItem.Plank) return PlankCount(slot);
             return Mathf.Max(1, stackCounts[slot]);
         }
-        public string SwapHint(InventoryItem incoming) => "ВЗЯТЬ: " + InventoryIcons.ItemName(incoming) + " ×1 · НА ПАЛУБУ: " + InventoryIcons.ItemName(ItemAt(SelectedSlot)) + " ×" + ItemCount(SelectedSlot) + " · Shift+E — обменять весь выбранный слот";
+        public string SwapHint(InventoryItem incoming) => Localization.F("Взять: {0} • На палубу: {1} ×{2} • Shift+{3} — обменять",
+            Localization.T(InventoryIcons.ItemName(incoming)), Localization.T(InventoryIcons.ItemName(ItemAt(SelectedSlot))), ItemCount(SelectedSlot), KeyBindings.Label(GameAction.Use));
         public void OpenLoot(NetworkLootChest target)
         {
             if (target == null || !target.Available || !network.IsOwner || motor.IsDead || motor.IsFrozen || network.LootHandsBusy || Vector3.Distance(transform.position, target.transform.position) > 5f) return;
@@ -277,7 +281,7 @@ namespace PirateSlop
                 }
                 return;
             }
-            if (Networked && aimedCannon != null && aimedCannon.Network != null && aimedCannon.Network.HasBoarding(aimedCannon.Index) && mouse.scroll.ReadValue().y != 0)
+            if (Networked && !BallSelected && aimedCannon != null && aimedCannon.Network != null && aimedCannon.Network.HasBoarding(aimedCannon.Index) && mouse.scroll.ReadValue().y != 0)
             {
                 InteractionUsed = true;
                 aimedCannon.Network.Winch(aimedCannon.Index, Mathf.Sign(mouse.scroll.ReadValue().y));
@@ -292,15 +296,18 @@ namespace PirateSlop
                 }
                 return;
             }
-            if (Networked && aimedBall != null && !aimedBall.Loaded && aimedBall.Network != null &&
+            if (Networked && aimedBall != null && !aimedBall.Loaded && aimedBall.Network != null && aimedBall.Network.Crate != null && aimedBall.Network.Crate.Supply == aimedBall &&
                 (keyboard[KeyBindings.Use].wasPressedThisFrame || mouse.leftButton.wasPressedThisFrame))
-            { InteractionUsed = true; network.StoreBall(aimedBall.Network.NetworkObject); return; }
+            {
+                InteractionUsed = true;
+                if (CanFitItem(InventoryItem.Cannonball)) network.StoreBall(aimedBall.Network.NetworkObject);
+                else RejectPickup(InventoryItem.Cannonball);
+                return;
+            }
             if (keyboard[KeyBindings.Use].wasPressedThisFrame && aimedCannon != null && !keyboard.leftShiftKey.isPressed && !keyboard.rightShiftKey.isPressed)
             {
                 InteractionUsed = true;
-                if (Networked && aimedCannon.Network != null && BallSelected && aimedCannon.AcceptsAmmo(BallItem(SelectedSlot)) && !aimedCannon.IsLoaded)
-                    network.LoadBall(aimedCannon.Network.NetworkObject, aimedCannon.Index);
-                else hands.UseCannon(aimedCannon);
+                hands.UseCannon(aimedCannon);
                 return;
             }
             if (nearest.collider != null) chest = nearest.collider.GetComponentInParent<NetworkLootChest>();
@@ -322,6 +329,7 @@ namespace PirateSlop
                     if (Networked) network.TakeCannon(pickup.Crate.Network.NetworkObject);
                     else { pickup.Crate.Kit.SetActive(false); CannonSlots |= 1 << slot; }
                 }
+                else RejectPickup(InventoryItem.Cannon);
                 return;
             }
             placementPending = Placing && aimedCannon == null;
@@ -429,7 +437,7 @@ namespace PirateSlop
             if (key != null && key.Event != null && key.Event.KeyDropped)
             {
                 InteractionUsed = true;
-                ContextPrompt.Offer("E — подобрать ключ от сундука", 45);
+                ContextPrompt.OfferAt(key.transform, key.transform.position, Localization.T("Подобрать ключ"), KeyBindings.Label(GameAction.Use), priority: 45);
                 if (keyboard[KeyBindings.Use].wasPressedThisFrame) network.PickupSeagullKey(key.Event.NetworkObject);
                 return true;
             }
@@ -490,7 +498,7 @@ namespace PirateSlop
                 DrawRaftLockpick(network.WorkingLoot);
                 return;
             }
-            if (Time.unscaledTime < messageUntil && !lootWindow) ContextPrompt.Offer(actionMessage, 90);
+            if (Time.unscaledTime < messageUntil && !lootWindow && Time.unscaledTime >= ammoRejectUntil) ContextPrompt.Offer(actionMessage, 90);
             if (network != null && network.WorkingLoot != null)
             {
                 string workHint = network.WorkingLoot.WorkHint;
@@ -502,57 +510,102 @@ namespace PirateSlop
             Color old = GUI.color;
             int visibleSlots = 0;
             for (int i = 0; i < SlotCount; i++) if (SlotAvailable(i)) visibleSlots++;
-            float width = Mathf.Min(76f, (HudLayout.Width - 48f) / visibleSlots);
-            float hotbarScale = Mathf.Min(1.6f, (HudLayout.Width - 32f) / (56f * visibleSlots + 6f * (visibleSlots - 1) + 30f));
-            float slotSize = 56f * hotbarScale, slotGap = 6f * hotbarScale;
-            float ammoGap = 30f * hotbarScale;
+            float hotbarScale = Mathf.Min(1.36f * BrassHud.Scale, (HudLayout.Width - 42f) / (56f * visibleSlots + 7f * (visibleSlots - 1) + 42f));
+            float slotSize = 56f * hotbarScale, slotGap = 7f * hotbarScale;
+            float ammoGap = 42f * hotbarScale;
             float hotbarWidth = slotSize * visibleSlots + slotGap * (visibleSlots - 1) + ammoGap;
+            float beltX = Mathf.Min((HudLayout.Width - hotbarWidth) * .5f + 15 * hotbarScale, HudLayout.Width - hotbarWidth - 18);
             int visualSlot = 0;
             for (int i = 0; i < SlotCount; i++)
             {
-                if (!SlotAvailable(i)) continue;
+                int slot = i == AmmoSlot ? ExtraPocketSlot : i == ExtraPocketSlot ? AmmoSlot : i;
+                if (!SlotAvailable(slot)) continue;
                 GUI.color = Color.white;
-                var rect = new Rect((HudLayout.Width - hotbarWidth) * .5f + (slotSize + slotGap) * visualSlot++ + (i >= AmmoSlot ? ammoGap : 0f), HudLayout.Height - slotSize - 24f, slotSize, slotSize);
-                if (Icons != null) Icons.DrawHotbarSlot(rect, ItemAt(i), ItemCount(i), (i + 1).ToString(), i == SelectedSlot);
-                else PirateHudStyle.Panel(rect, (i + 1) + "\n" + InventoryIcons.ItemName(ItemAt(i)));
+                var rect = new Rect(beltX + (slotSize + slotGap) * visualSlot++ + (IsAmmoSlot(slot) ? ammoGap : 0f), HudLayout.Height - slotSize - 26f * BrassHud.Scale, slotSize, slotSize);
+                bool rejected = slot == rejectedAmmoSlot && Time.unscaledTime < ammoRejectUntil;
+                if (Icons != null && IsAmmoSlot(slot)) Icons.DrawAmmoPair(rect, BallItem(slot), BallCount(slot), (slot + 1).ToString(), slot == SelectedSlot, rejected);
+                else if (Icons != null) Icons.DrawHotbarSlot(rect, ItemAt(slot), ItemCount(slot), (slot + 1).ToString(), slot == SelectedSlot);
+                else PirateHudStyle.Panel(rect, (slot + 1) + "\n" + Localization.T(InventoryIcons.ItemName(ItemAt(slot))));
+                if (!lootWindow && rejected && Event.current.type == EventType.Repaint)
+                {
+                    var notice = new Rect(Mathf.Clamp(rect.center.x - 118, 8, Screen.width - 244), rect.y - 34, 236, 29);
+                    BrassHud.Label(notice, BallCount(slot) >= AmmoCapacity ? Localization.T("Нет места") : actionMessage,
+                        BrassHud.Ivory, Mathf.RoundToInt(16 * hotbarScale));
+                    BrassHud.Line(new Vector2(rect.center.x - 3, rect.y - 5), new Vector2(rect.center.x, rect.y - 2), BrassHud.Brass, 1);
+                    BrassHud.Line(new Vector2(rect.center.x, rect.y - 2), new Vector2(rect.center.x + 3, rect.y - 5), BrassHud.Brass, 1);
+                }
             }
             GUI.color = old;
             if (lootWindow && openChest != null)
             {
-                int slots = Mathf.Max(6, openChest.SlotCount), rows = Mathf.CeilToInt(slots / 6f);
-                float panelWidth = width * 6 + 24, panelHeight = 75 + rows * 78;
+                int slots = openChest.SlotCount, columns = Mathf.Clamp(slots, 1, 6);
+                int rows = Mathf.Max(1, Mathf.CeilToInt(slots / (float)columns));
+                float cell = Mathf.Min(76, (HudLayout.Width - 64) / columns);
+                float panelWidth = Mathf.Max(220, cell * columns + 32), panelHeight = 52 + rows * cell;
                 var panel = new Rect((HudLayout.Width - panelWidth) * .5f, (HudLayout.Height - panelHeight) * .5f, panelWidth, panelHeight);
-                PirateHudStyle.Panel(panel);
-                if (Icons != null && Icons.ChestIcon != null)
-                    GUI.DrawTexture(new Rect(panel.x + 8, panel.y + 2, 28, 28), Icons.ChestIcon, ScaleMode.ScaleToFit, true);
-                PirateHudStyle.Label(new Rect(panel.x + 12, panel.y + 4, panel.width - 24, 25), "СУНДУК  ·  Заберите припасы", PirateHudStyle.Gold);
-                string lootHint = "Клик — забрать столько, сколько помещается";
+                PirateHudStyle.Fill(new Rect(0, 0, HudLayout.Width, HudLayout.Height), new Color(.015f, .023f, .027f, .26f));
+                PirateHudStyle.Brush(new Rect(panel.x - 22, panel.y - 15, panel.width + 44, panel.height + 38), new Color(.008f, .014f, .016f, .85f));
+                PirateHudStyle.Fill(panel, new Color(.043f, .066f, .068f, .97f));
+                var accent = new Color(.83f, .69f, .44f, .50f);
+                BrassHud.Line(new Vector2(panel.x + 14, panel.y), new Vector2(panel.xMax - 14, panel.y), accent, 1);
+                BrassHud.Line(new Vector2(panel.x + 14, panel.yMax), new Vector2(panel.xMax - 14, panel.yMax), accent, 1);
+                PirateHudStyle.Label(new Rect(panel.x + 18, panel.y + 8, panel.width - 116, 27), Localization.T("Сундук"), BrassHud.Ivory, false, TextAnchor.MiddleLeft);
+                var close = new Rect(panel.xMax - 91, panel.y + 8, 76, 27);
+                BrassHud.Label(close, Localization.T("Закрыть"), close.Contains(Event.current.mousePosition) ? BrassHud.Ivory : BrassHud.Brass, 14);
+                if (GUI.Button(close, GUIContent.none, GUIStyle.none)) { CloseLoot(true); return; }
+                string lootHint = "";
+                string lootDetail = "";
+                bool blocked = false;
+                float hoverX = panel.center.x;
                 for (int i = 0; i < slots; i++)
                 {
                     var item = openChest.ItemAt(i);
-                    var rect = new Rect(panel.x + 12 + i % 6 * width, panel.y + 30 + i / 6 * 78, width - 4, 72);
+                    int itemsInRow = Mathf.Min(columns, slots - i / columns * columns);
+                    var rect = new Rect(panel.center.x - itemsInRow * cell * .5f + i % columns * cell,
+                        panel.y + 36 + i / columns * cell, cell, cell);
                     bool fits = CanFitItem(item);
                     bool swap = CanSwapItem(item);
                     if (item != InventoryItem.None && rect.Contains(Event.current.mousePosition))
-                        lootHint = fits ? "Забрать: " + InventoryIcons.ItemName(item) + " ×" + openChest.CountAt(i) : swap ? "Shift+клик: выложить " + InventoryIcons.ItemName(ItemAt(SelectedSlot)) + " ×" + ItemCount(SelectedSlot) : "Нет места: " + InventoryIcons.ItemName(item);
+                    {
+                        hoverX = rect.center.x;
+                        blocked = !fits && !swap;
+                        lootHint = blocked ? CannotFitHint(item) : Localization.T(InventoryIcons.ItemName(item));
+                        if (fits) lootDetail = Localization.T("Клик — взять");
+                        else if (swap) lootDetail = Localization.F("На палубу: {0} ×{1} · Shift+клик", Localization.T(InventoryIcons.ItemName(ItemAt(SelectedSlot))), ItemCount(SelectedSlot));
+                    }
                     GUI.enabled = item != InventoryItem.None && (fits || swap);
-                    bool take = Icons != null ? Icons.DrawSlot(rect, item, openChest.CountAt(i), "", true) : GUI.Button(rect, InventoryIcons.ItemName(item) + " ×" + openChest.CountAt(i));
-                    if (take) network.UseChest(openChest.NetworkObject, i, Event.current.shift);
+                    bool take = Icons != null ? Icons.DrawLootSlot(rect, item, openChest.CountAt(i)) : GUI.Button(rect, Localization.T(InventoryIcons.ItemName(item)) + " ×" + openChest.CountAt(i));
+                    if (take)
+                    {
+                        if (!fits && !Event.current.shift) RejectPickup(item);
+                        else network.UseChest(openChest.NetworkObject, i, Event.current.shift);
+                    }
+                    else if (item != InventoryItem.None && !fits && !swap && rect.Contains(Event.current.mousePosition) && Event.current.rawType == EventType.MouseDown)
+                        RejectPickup(item);
                 }
                 GUI.enabled = true;
-                PirateHudStyle.Label(new Rect(panel.x + 12, panel.yMax - 32, panelWidth - 110, 24), Time.unscaledTime < messageUntil ? "Обмен отменён — освободите место и повторите" : lootHint, PirateHudStyle.Muted);
-                if (PirateHudStyle.Button(new Rect(panel.xMax - 92, panel.yMax - 32, 80, 24), "Закрыть")) CloseLoot(true);
+                bool rejected = Time.unscaledTime < messageUntil;
+                if (rejected || lootHint.Length > 0)
+                {
+                    float width = Mathf.Min(lootDetail.Length > 20 ? 390 : 238, HudLayout.Width - 24);
+                    var detail = new Rect(Mathf.Clamp(hoverX - width * .5f, 12, HudLayout.Width - width - 12),
+                        panel.yMax + 8, width, lootDetail.Length > 0 ? 50 : 31);
+                    PirateHudStyle.Fill(detail, BrassHud.Shade);
+                    BrassHud.Label(new Rect(detail.x + 8, detail.y + 3, detail.width - 16, 25), rejected ? actionMessage : lootHint,
+                        rejected || blocked ? BrassHud.Danger : BrassHud.Ivory, 16);
+                    if (lootDetail.Length > 0)
+                        BrassHud.Label(new Rect(detail.x + 8, detail.y + 26, detail.width - 16, 21), lootDetail, BrassHud.Brass, 13);
+                }
                 return;
             }
-            if (Time.unscaledTime - selectionShownAt < 2.5f)
-                PirateHudStyle.Label(new Rect(HudLayout.Width * .5f - 180, HudLayout.Height - slotSize - 56, 360, 26), InventoryIcons.ItemName(ItemAt(SelectedSlot)), PirateHudStyle.Paper);
+            if (SelectionHintVisible && Time.unscaledTime >= ammoRejectUntil && ItemAt(SelectedSlot) != InventoryItem.None)
+                PirateHudStyle.Label(new Rect(HudLayout.Width * .5f - 180, HudLayout.Height - slotSize - 56, 360, 26), BallSelected ? Localization.F("{0} · колесо — ближе / дальше", Localization.T(InventoryIcons.ItemName(ItemAt(SelectedSlot)))) : Localization.T(InventoryIcons.ItemName(ItemAt(SelectedSlot))), PirateHudStyle.Paper);
             foreach (var wreck in NetworkSeagullEvent.Active)
                 if (network != null && wreck != null && wreck.IsSpawned && wreck.KeyHolder == network.NetworkObject)
                 { PirateHudStyle.Label(new Rect(HudLayout.Width * .5f - 240, HudLayout.Height - slotSize - 84, 480, 26), "Ключ от сундука · Чайка с ключом", PirateHudStyle.Paper); break; }
+            if (aimedBall != null && !aimedBall.Loaded && aimedBall.Network != null && CanFitItem(InventoryItem.Cannonball))
+                ContextPrompt.OfferAt(aimedBall.transform, aimedBall.transform.position, Localization.T("Взять ядро"), "ЛКМ", priority: 41);
             string hint = aimedCannon != null && aimedCannon.Network != null && aimedCannon.Network.HasBoarding(aimedCannon.Index) ? "Колесо вверх — натянуть · вниз — ослабить канат"
-                : aimedBall != null && aimedBall.Network != null ? Localization.F("ЛКМ / {0} — взять ядра (до 2 в слоте)", KeyBindings.Label(GameAction.Use))
-                : BallSelected && aimedCannon != null && !aimedCannon.AcceptsAmmo(BallItem(SelectedSlot)) ? Localization.F("Неподходящий боеприпас · {0} — прицелиться", KeyBindings.Label(GameAction.Use))
-                : BallSelected && aimedCannon != null && !aimedCannon.IsLoaded ? Localization.F("{0} — зарядить выбранное ядро", KeyBindings.Label(GameAction.Use))
                 : chest != null ? chest.Hint(this)
                 : pickup != null ? (EmptySlot() >= 0 ? Localization.F("{0} — взять разобранную пушку", KeyBindings.Label(GameAction.Use)) : Localization.T("Инвентарь заполнен"))
                 : Placing && !cancelled ? "ЛКМ — поставить · Колёсико ↕ — поворот · Q/E — наклон\nShift+Q/E — крен · ПКМ — отменить" : "";
@@ -561,8 +614,9 @@ namespace PirateSlop
             if (aimedRumShelf != null) ContextPrompt.Offer(aimedRumShelf.Hint, 40);
             if (aimedHarpoon != null)
             {
-                if (aimedHarpoon.IsBroken) ContextPrompt.Offer("Гарпун сломан · Требуется починка молотком", 40);
-                else if (!aimedHarpoon.IsOccupied) ContextPrompt.Offer("E — встать за гарпун", 40);
+                var mount = aimedHarpoon.transform;
+                if (aimedHarpoon.IsBroken) ContextPrompt.OfferAt(mount, mount.position, Localization.T("Гарпун сломан"));
+                else if (!aimedHarpoon.IsOccupied) ContextPrompt.OfferAt(mount, mount.position, Localization.T("Встать за гарпун"), KeyBindings.Label(GameAction.Use));
             }
         }
     }

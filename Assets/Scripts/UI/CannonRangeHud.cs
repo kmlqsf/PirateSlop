@@ -52,12 +52,11 @@ namespace PirateSlop
         public void Draw(SimpleCannon cannon)
         {
             if (cannon == null || cannon.IsMortar) return;
-            float scale = Mathf.Clamp(Screen.height / 1080f, .7f, 1.25f);
+            float scale = BrassHud.Scale;
             float x = Screen.width * .5f + 190f * scale;
             float y = Screen.height * .5f;
-            float height = 240f * scale;
-            PirateHudStyle.Brush(new Rect(x - 28f * scale, y - height * .5f - 65f * scale, 190f * scale, height + 145f * scale), PirateHudStyle.Ink);
-            PirateHudStyle.Label(new Rect(x - 40f * scale, y - height * .5f - 47f * scale, 210f * scale, 30f * scale), outbound ? "ДО РАЗВОРОТА" : "ДАЛЬНОСТЬ ДО ВОДЫ", PirateHudStyle.Gold);
+            float height = 146f * scale;
+            BrassHud.Label(new Rect(x - 5f * scale, y - height * .5f - 29f * scale, 160f * scale, 26f * scale), Localization.T(outbound ? "До разворота" : "До воды"), BrassHud.Ivory, Mathf.RoundToInt(14 * scale));
             if (!valid)
             {
                 PirateHudStyle.Label(new Rect(x, y - 20f, 140f * scale, 40f), "—", PirateHudStyle.Paper, true);
@@ -67,7 +66,7 @@ namespace PirateSlop
             float pixelsPerMeter = height / (increment * 6f);
             int first = Mathf.Max(0, Mathf.FloorToInt(range / increment) - 3);
             int last = Mathf.CeilToInt(range / increment) + 3;
-            PirateHudStyle.Brush(new Rect(x, y - height * .5f, 3f * scale, height), PirateHudStyle.Gold, true);
+            BrassHud.Line(new(x, y - height * .5f), new(x, y + height * .5f), BrassHud.Brass, scale);
             for (int i = first; i <= last; i++)
             {
                 float distance = i * increment;
@@ -81,9 +80,8 @@ namespace PirateSlop
                     PirateHudStyle.Label(new Rect(x + 22f * scale, y + offset - 11f * scale, 78f * scale, 22f * scale), distance.ToString("0"), tint);
             }
             PirateHudStyle.Diamond(new Vector2(x, y), 9f * scale, PirateHudStyle.Gold);
-            PirateHudStyle.Brush(new Rect(x + 12f * scale, y - 22f * scale, 140f * scale, 44f * scale), PirateHudStyle.Ink);
-            PirateHudStyle.Label(new Rect(x + 16f * scale, y - 21f * scale, 126f * scale, 42f * scale), $"{range:0} м", PirateHudStyle.Gold, true);
-            PirateHudStyle.Label(new Rect(x - 25f * scale, y + height * .5f + 10f * scale, 180f * scale, 25f * scale), $"Наклон {cannon.Elevation:+0.0;-0.0;0.0}°", PirateHudStyle.Paper);
+            BrassHud.Label(new Rect(x + 16f * scale, y - 21f * scale, 126f * scale, 42f * scale), $"{range:0} м", BrassHud.Ivory, Mathf.RoundToInt(23 * scale), FontStyle.Bold);
+            PirateHudStyle.Label(new Rect(x - 25f * scale, y + height * .5f + 10f * scale, 180f * scale, 25f * scale), $"{cannon.Elevation:+0.0;-0.0;0.0}°", PirateHudStyle.Muted);
         }
     }
 }

@@ -86,7 +86,9 @@ namespace PirateSlop.Ships
             }
             if (target == null) return;
             var machine = target.Machine;
-            ContextPrompt.Offer(machine.IntakeHint(), 82);
+            int phase = machine.Ship.SlotState.Phase;
+            string hint = phase == 0 ? "Вставить рыбу" : phase == 4 ? "Рыба принята" : "Приёмник занят";
+            ContextPrompt.OfferAt(target.transform, target.transform.position, Localization.T(hint), phase == 0 ? KeyBindings.Label(GameAction.Use) : null, priority: 82);
             if (!Keyboard.current[KeyBindings.Use].wasPressedThisFrame) return;
             consumedFrame = Time.frameCount;
             machine.Ship.UseSlotMachine(0, inventory.SelectedSlot);

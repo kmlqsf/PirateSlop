@@ -519,39 +519,11 @@ namespace PirateSlop.Harpoon
             if (PirateSlop.GameVersionOverlay.InterfaceHidden) return;
             if (operatorPlayer == null || !operatorPlayer.InputActive) return;
 
-            float cx = Screen.width * 0.5f;
-            float cy = Screen.height * 0.5f;
-            float size = 6f;
-            float gap = 3f;
-            Color col = new Color(1f, 1f, 1f, 0.85f);
-
-            DrawCrosshairBar(new Rect(cx - gap - size, cy - 1f, size, 2f), col);
-            DrawCrosshairBar(new Rect(cx + gap, cy - 1f, size, 2f), col);
-            DrawCrosshairBar(new Rect(cx - 1f, cy - gap - size, 2f, size), col);
-            DrawCrosshairBar(new Rect(cx - 1f, cy + gap, 2f, size), col);
-
-            if (activeProjectile != null && activeProjectile.IsAttached)
-            {
-                ContextPrompt.Offer("Колесико — длина троса · ПКМ/ЛКМ — смотать · E — выйти", 40);
-            }
-            else
-            {
-                ContextPrompt.Offer("Мышь — прицел · ЛКМ — выстрел · E — выйти", 40);
-            }
-        }
-
-        static Texture2D whitePixel;
-        static void DrawCrosshairBar(Rect r, Color c)
-        {
-            if (whitePixel == null)
-            {
-                whitePixel = new Texture2D(1, 1);
-                whitePixel.SetPixel(0, 0, Color.white);
-                whitePixel.Apply();
-            }
-            GUI.color = c;
-            GUI.DrawTexture(r, whitePixel);
-            GUI.color = Color.white;
+            if (Event.current.type == EventType.Repaint)
+                BrassHud.Reticle(new Vector2(Screen.width * .5f, Screen.height * .5f), BrassHud.Scale);
+            string action = activeProjectile != null && activeProjectile.IsAttached
+                ? Localization.T("Колесо — длина троса · ПКМ / ЛКМ — смотать") : Localization.T("ЛКМ — выстрел");
+            ContextPrompt.Offer(action + "\n" + Localization.F("{0} — выйти", KeyBindings.Label(GameAction.Use)), 40);
         }
 
         void OnDisable()

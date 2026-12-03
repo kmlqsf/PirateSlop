@@ -54,18 +54,14 @@ namespace PirateSlop.World
             if (Event.current.type != EventType.Repaint) return;
             var camera = Camera.main;
             if (camera == null || !camera.enabled || Networking.SessionController.MenuOpen) return;
-            Color old = GUI.color;
-            GUI.color = Color.white;
-            int remaining = Mathf.CeilToInt(duration * (1 - Progress));
+            if (Paused) return;
             float distance = DistanceInside(localPlayer != null ? localPlayer.transform.position : camera.transform.position);
-            string shipStatus = LocalShip != null ? Localization.T(DistanceInside(LocalShip.transform.position) > 0 ? "Корабль в зоне" : "КОРАБЛЬ В ШТОРМЕ") : "";
-            if (Paused) shipStatus = Localization.T("ЗОНА НА ПАУЗЕ · урон отключён");
-            GUI.color = distance <= 0 ? new Color(1, .55f, .4f) : new Color(.65f, 1, .94f);
-            string timer = Localization.F("ШТОРМ  {0:00}:{1:00}   •   Радиус {2:0} м", remaining / 60, remaining % 60, Radius);
-            string position = Localization.F(distance <= 0 ? "ВЫ В ШТОРМЕ • До зоны {0:0} м" : "В безопасной зоне • До шторма {0:0} м", Mathf.Abs(distance));
-            string map = Localization.F("Карта: {0}", KeyBindings.Label(GameAction.Map));
-            PirateHudStyle.Panel(new Rect(Screen.width - 404, 24, 380, 80), timer + "\n" + position + "\n" + (shipStatus.Length > 0 ? shipStatus + " • " : "") + map);
-            GUI.color = old;
+            bool shipOutside = LocalShip != null && DistanceInside(LocalShip.transform.position) <= 0;
+            if (distance > 0 && !shipOutside) return;
+            float scale = BrassHud.Scale;
+            string warning = distance <= 0 ? Localization.F("До зоны {0:0} м", Mathf.Abs(distance)) :
+                Localization.T("Корабль в шторме");
+            BrassHud.Label(new Rect(30 * scale, 27 * scale, 220 * scale, 24 * scale), warning, BrassHud.Danger, Mathf.RoundToInt(16 * scale));
         }
 
         void OnDestroy()

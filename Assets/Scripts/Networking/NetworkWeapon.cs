@@ -109,10 +109,16 @@ namespace PirateSlop.Networking
             int slot = inventory.FindAmmoSlot(item);
             count = Mathf.Min(count, PlayerInventory.AmmoCapacity - ballCounts[slot]);
             ballItems[slot] = item; ballCounts[slot] += count;
-            selectedSlot.Value = slot; inventory.SetSelection(slot);
             ApplyInventory();
-            if (Owner != null && Owner.IsActive) SelectSupplyTargetRpc(Owner, slot);
+            EquipStoredAmmo(slot);
             return true;
+        }
+        internal void EquipStoredAmmo(int slot)
+        {
+            if (!IsServerInitialized || !inventory.IsAmmoSlot(slot) || inventory.BallCount(slot) == 0) return;
+            selectedSlot.Value = slot;
+            inventory.SetSelection(slot);
+            if (Owner != null && Owner.IsActive) SelectSupplyTargetRpc(Owner, slot);
         }
         [TargetRpc]
         void SelectSupplyTargetRpc(FishNet.Connection.NetworkConnection connection, int slot) => inventory.SetSelection(slot);
@@ -284,17 +290,32 @@ namespace PirateSlop.Networking
             var cannon = ship.GetComponent<NetworkCannon>();
             return cannon != null && cannon.StoreBall(this);
         }
-        public void LoadBall(NetworkObject ship, int index) => LoadBallServerRpc(ship, index);
+        public void LoadBall(SimpleCannon cannon, Vector3 point)
+        {
+            var ship = cannon.Network;
+            LoadBallServerRpc(ship.NetworkObject, cannon.Index, inventory.SelectedSlot, inventory.BallItem(inventory.SelectedSlot), ship.transform.InverseTransformPoint(point));
+        }
         [ServerRpc]
-        void LoadBallServerRpc(NetworkObject ship, int index) => TryLoadBall(ship, index);
-        public bool TryLoadBall(NetworkObject ship, int index)
+        void LoadBallServerRpc(NetworkObject ship, int index, int slot, InventoryItem ammo, Vector3 localPoint)
+        {
+            bool accepted = ship != null && float.IsFinite(localPoint.sqrMagnitude) && selectedSlot.Value == slot &&
+                inventory.IsAmmoSlot(slot) && inventory.BallItem(slot) == ammo && TryLoadBall(ship, index, ship.transform.TransformPoint(localPoint));
+            if (Owner != null && Owner.IsActive) LoadResultTargetRpc(Owner, ship, index, accepted);
+        }
+        [TargetRpc]
+        void LoadResultTargetRpc(FishNet.Connection.NetworkConnection connection, NetworkObject ship, int index, bool accepted)
+        {
+            GetComponent<CannonHands>().FinishMuzzleRequest(ship, index, accepted);
+        }
+        public bool TryLoadBall(NetworkObject ship, int index, Vector3? contact = null)
         {
             int slot = selectedSlot.Value;
             if (!IsServerInitialized || ship == null || !CanHandleBall() || GetComponent<CannonHands>().HasHeldBall || inventory.BallCount(slot) <= 0) return false;
             var cannon = ship.GetComponent<NetworkCannon>();
-            if (cannon != null && cannon.LoadInventoryBall(this, index, ballItems[slot]))
-            { ballCounts[slot]--; ApplyInventory(); return true; }
-            return false;
+            if (cannon == null || !cannon.LoadInventoryBall(this, index, ballItems[slot], contact)) return false;
+            ballCounts[slot]--;
+            ApplyInventory();
+            return true;
         }
         bool CanHandleBall()
         {

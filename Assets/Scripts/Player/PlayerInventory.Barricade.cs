@@ -140,14 +140,17 @@ namespace PirateSlop
         void DrawBarricadeWork()
         {
             if (!Networked || !network.IsOwner || !motor.InputActive) return;
-            if (aimedBarricade != null) ContextPrompt.Offer(CanFitItem(InventoryItem.Barricade) ? "Shift+E — собрать баррикаду · удерживайте 7 секунд" : CannotFitHint(InventoryItem.Barricade), 45);
+            if (aimedBarricade != null && collectingTarget == null)
+                ContextPrompt.OfferAt(aimedBarricade.transform, aimedBarricade.transform.position, CanFitItem(InventoryItem.Barricade)
+                    ? Localization.T("Держать · Собрать баррикаду") : CannotFitHint(InventoryItem.Barricade),
+                    CanFitItem(InventoryItem.Barricade) ? "Shift+" + KeyBindings.Label(GameAction.Use) : null, priority: 45);
             else if (BarricadeSelected && !cancelled) ContextPrompt.Offer("Удерживайте ЛКМ 3 секунды, смотря на место установки\nКолёсико ↕ — поворот · ПКМ — отменить", 45);
             if (!barricadeBuilding && collectingTarget == null) return;
-            var rect = new Rect(Screen.width * .5f - 160f, Screen.height * .5f + 65f, 320f, 44f);
-            PirateHudStyle.Panel(rect, barricadeBuilding ? "Установка баррикады · удерживайте ЛКМ" : "Сбор баррикады · удерживайте Shift+E");
-            var previous = GUI.color; GUI.color = new Color(.15f, .9f, .45f);
-            GUI.DrawTexture(new Rect(rect.x + 5f, rect.yMax - 12f, (rect.width - 10f) * DisplayBarricadeProgress(barricadeBuilding ? 3f : 7f), 7f), Texture2D.whiteTexture);
-            GUI.color = previous;
+            if (Event.current.type != EventType.Repaint) return;
+            float scale = BrassHud.Scale;
+            var rect = new Rect(Screen.width * .5f - 103 * scale, Screen.height * .5f + 54 * scale, 206 * scale, 30 * scale);
+            BrassHud.Label(rect, Localization.T(barricadeBuilding ? "Установка баррикады" : "Сбор баррикады"), BrassHud.Ivory, Mathf.RoundToInt(17 * scale));
+            BrassHud.Rule(new Rect(rect.x, rect.yMax, rect.width, 3 * scale), DisplayBarricadeProgress(barricadeBuilding ? 3f : 7f), BrassHud.Brass);
         }
         void DestroyBarricadePreview()
         {

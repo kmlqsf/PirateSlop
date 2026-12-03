@@ -147,17 +147,17 @@ namespace PirateSlop.Networking
         {
             if (IsClientInitialized) DeathRagdoll.Spawn(transform, position, velocity, spin);
         }
-        public void DamageFeedback(float amount, bool dead, bool drowning = false)
+        public void DamageFeedback(float amount, bool dead, bool drowning = false, Vector3 direction = default)
         {
-            if (IsServerInitialized && Owner != null && Owner.IsActive) DamageFeedbackTargetRpc(Owner, amount, dead, drowning);
+            if (IsServerInitialized && Owner != null && Owner.IsActive) DamageFeedbackTargetRpc(Owner, amount, dead, drowning, direction);
         }
         public void ConfirmHit()
         {
             if (IsServerInitialized && Owner != null && Owner.IsActive) HitFeedbackTargetRpc(Owner);
         }
         [TargetRpc]
-        void DamageFeedbackTargetRpc(FishNet.Connection.NetworkConnection connection, float amount, bool dead, bool drowning)
-            => GetComponent<PirateSlop.DamageFeedback>()?.ReceiveDamage(amount, dead, drowning);
+        void DamageFeedbackTargetRpc(FishNet.Connection.NetworkConnection connection, float amount, bool dead, bool drowning, Vector3 direction)
+            => GetComponent<PirateSlop.DamageFeedback>()?.ReceiveDamage(amount, dead, drowning, direction);
         [TargetRpc]
         void HitFeedbackTargetRpc(FishNet.Connection.NetworkConnection connection)
             => GetComponent<PirateSlop.DamageFeedback>()?.ConfirmHit();

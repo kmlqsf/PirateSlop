@@ -91,6 +91,7 @@
 | [Assets/Scripts/Editor/BarricadeSetup.cs](<../../Assets/Scripts/Editor/BarricadeSetup.cs>) | Исходник C#: BarricadeSetup; Предметы, лут и инвентарь |
 | [Assets/Scripts/Editor/BoardingEquipmentSetup.cs](<../../Assets/Scripts/Editor/BoardingEquipmentSetup.cs>) | Исходник C#: BoardingEquipmentSetup; Предметы, лут и инвентарь |
 | [Assets/Scripts/Editor/BottleFishReplacementSetup.cs](<../../Assets/Scripts/Editor/BottleFishReplacementSetup.cs>) | Исходник C#: BottleFishReplacementSetup; Предметы, лут и инвентарь, Модели и Blender, Звуки и голос, Рыбалка и рыба |
+| [Assets/Scripts/Editor/BrassHudIconBaker.cs](<../../Assets/Scripts/Editor/BrassHudIconBaker.cs>) | Исходник C#: BrassHudIconBaker, Part; Меню и HUD |
 | [Assets/Scripts/Editor/CannonBreachEventSetup.cs](<../../Assets/Scripts/Editor/CannonBreachEventSetup.cs>) | Исходник C#: CannonBreachEventSetup, Part, FractureVertex; Пушечный пролом |
 | [Assets/Scripts/Editor/CannonFeelSetup.cs](<../../Assets/Scripts/Editor/CannonFeelSetup.cs>) | Исходник C#: CannonFeelSetup |
 | [Assets/Scripts/Editor/CannonInventorySetup.cs](<../../Assets/Scripts/Editor/CannonInventorySetup.cs>) | Исходник C#: CannonInventorySetup; Пушки, ядра и лафеты |
@@ -652,9 +653,10 @@
 | Файл | Краткое описание |
 | --- | --- |
 | [Assets/Scripts/UI/BotDebugPanel.cs](<../../Assets/Scripts/UI/BotDebugPanel.cs>) | Исходник C#: BotDebugPanel; Новая система ботов |
+| [Assets/Scripts/UI/BrassHud.cs](<../../Assets/Scripts/UI/BrassHud.cs>) | Исходник C#: BrassHud; Меню и HUD |
 | [Assets/Scripts/UI/CannonRangeHud.cs](<../../Assets/Scripts/UI/CannonRangeHud.cs>) | Исходник C#: CannonRangeHud |
 | [Assets/Scripts/UI/ClosedCaptions.cs](<../../Assets/Scripts/UI/ClosedCaptions.cs>) | Исходник C#: ClosedCaptions, Caption; Меню и HUD |
-| [Assets/Scripts/UI/ContextPrompt.cs](<../../Assets/Scripts/UI/ContextPrompt.cs>) | Исходник C#: ContextPrompt |
+| [Assets/Scripts/UI/ContextPrompt.cs](<../../Assets/Scripts/UI/ContextPrompt.cs>) | Исходник C#: ContextPrompt, Row; Меню и HUD |
 | [Assets/Scripts/UI/CrewPresentation.cs](<../../Assets/Scripts/UI/CrewPresentation.cs>) | Исходник C#: CrewPresentation, Plate; Персонаж, камера и анимации, Сеть, сессия и Steam, Новая система ботов, Меню и HUD |
 | [Assets/Scripts/UI/GameSettings.cs](<../../Assets/Scripts/UI/GameSettings.cs>) | Исходник C#: ColorblindMode, PicturePreset, PictureLook, GameSettings; Меню и HUD |
 | [Assets/Scripts/UI/GameTelemetry.cs](<../../Assets/Scripts/UI/GameTelemetry.cs>) | Исходник C#: GameTelemetry; Меню и HUD, Производительность и тест нагрузки без AI |

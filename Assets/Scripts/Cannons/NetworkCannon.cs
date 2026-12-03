@@ -149,12 +149,13 @@ namespace PirateSlop.Networking
         {
             if (!IsServerInitialized && Crate != null) Crate.ResetSupply();
         }
-        public bool LoadInventoryBall(NetworkWeapon player, int index, InventoryItem ammo = InventoryItem.Cannonball)
+        public bool LoadInventoryBall(NetworkWeapon player, int index, InventoryItem ammo = InventoryItem.Cannonball, Vector3? contact = null)
         {
             var cannon = Cannon(index);
             if (!IsServerInitialized || cannon == null || HasBoarding(index) || cannon.IsLoaded || !CannonAmmo.IsBall(ammo) || !player.CanReachCannon(cannon)) return false;
+            Vector3 origin = contact ?? player.transform.TransformPoint(new Vector3(.22f, 1.2f, .55f));
+            if (contact.HasValue && (!cannon.AtMuzzle(origin) || !player.CanReach(origin, cannon.transform) || !cannon.CanLoadFrom(origin))) return false;
             if (!cannon.LoadAmmo(ammo)) return false;
-            Vector3 origin = player.transform.TransformPoint(new Vector3(.22f, 1.2f, .55f));
             cannon.SetLoadOrigin(origin);
             var placement = placements[index]; placement.Loaded = true; placement.Ammo = ammo; placement.Fuse = -1f;
             placement.LoadOrigin = transform.InverseTransformPoint(origin); placement.HasLoadOrigin = true; placements[index] = placement;

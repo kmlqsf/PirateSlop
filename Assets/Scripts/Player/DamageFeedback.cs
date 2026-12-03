@@ -9,13 +9,15 @@ namespace PirateSlop
         Texture2D vignette;
         float flash, nextHurtSound, nextHitSound;
         float confirmedUntil;
+        Vector3 incoming;
         bool Local => player != null ? player.IsOwner : motor != null && motor.InputActive;
 
         void Awake() { motor = GetComponent<AdvancedPlayerController>(); player = GetComponent<PirateSlop.Networking.NetworkPlayer>(); }
 
-        public void ReceiveDamage(float amount, bool dead, bool drowning = false)
+        public void ReceiveDamage(float amount, bool dead, bool drowning = false, Vector3 direction = default)
         {
             if (!Local) return;
+            incoming = direction;
             GameAudio.LastDamageTime = Time.time;
             FirstPersonFeedback.Kick(transform.position, -transform.forward, Mathf.Clamp(amount / 1500f, .008f, .04f));
             flash = Mathf.Clamp01(flash + Mathf.Lerp(.35f, 1f, Mathf.Clamp01(amount / 50f)));
@@ -59,6 +61,24 @@ namespace PirateSlop
                 GUI.matrix=matrix;GUI.color=color;GUI.depth=oldDepth;
             }
             if (flash <= 0f || !GameSettings.DamageIndicators) return;
+            var view = motor != null ? motor.PlayerCamera : null;
+            if (incoming.sqrMagnitude > .1f && view != null)
+            {
+                Vector3 local = view.transform.InverseTransformDirection(incoming);
+                Vector2 toward = new(local.x, -local.y);
+                if (local.z < 0 && Mathf.Abs(local.x) < .18f) toward.y = Mathf.Max(toward.y, .4f);
+                if (toward.sqrMagnitude < .03f) toward = Vector2.down;
+                toward.Normalize();
+                Vector2 across = new(-toward.y, toward.x);
+                float scale = BrassHud.Scale;
+                Vector2 center = new Vector2(Screen.width * .5f, Screen.height * .5f) + toward * (49 * scale);
+                Vector2 tip = center - toward * (4 * scale);
+                Color ink = BrassHud.Danger;
+                ink.a = flash;
+                BrassHud.Line(tip, center + (toward + across) * (4 * scale), ink, 2 * scale);
+                BrassHud.Line(tip, center + (toward - across) * (4 * scale), ink, 2 * scale);
+                return;
+            }
             if (vignette == null)
             {
                 const int size = 64;
@@ -69,7 +89,7 @@ namespace PirateSlop
                     for (int x = 0; x < size; x++)
                     {
                         float edge = Mathf.Max(Mathf.Abs(x / (size - 1f) * 2f - 1f), Mathf.Abs(y / (size - 1f) * 2f - 1f));
-                        pixels[y * size + x] = new Color(.85f, .015f, .01f, .06f + .7f * Mathf.Pow(edge, 3f));
+                        pixels[y * size + x] = new Color(.85f, .015f, .01f, .01f + .24f * Mathf.Pow(edge, 4f));
                     }
                 vignette.SetPixels(pixels); vignette.Apply(false, true);
             }

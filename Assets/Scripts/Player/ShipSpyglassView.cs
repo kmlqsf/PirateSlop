@@ -130,8 +130,9 @@ namespace PirateSlop
             }
             if (Physics.Raycast(cameraView.transform.position, cameraView.transform.forward, out var hit, 3f, ~0, QueryTriggerInteraction.Ignore))
                 aimed = hit.collider.GetComponentInParent<ShipSpyglass>();
-            if (aimed != null && aimed.GetComponentInParent<NetworkShip>() == player.Ship) ContextPrompt.Offer("E — смотреть в подзорную трубу", 60);
-            if (aimed == null || aimed.Viewpoint == null || aimed.GetComponentInParent<NetworkShip>() != player.Ship || !keys[KeyBindings.Use].wasPressedThisFrame) return;
+            if (aimed == null || aimed.Viewpoint == null || aimed.GetComponentInParent<NetworkShip>() != player.Ship) return;
+            ContextPrompt.OfferAt(aimed.transform, hit.point, Localization.T("Смотреть в трубу"), KeyBindings.Label(GameAction.Use), priority: 60);
+            if (!keys[KeyBindings.Use].wasPressedThisFrame) return;
             station = aimed;
             station.VisualRoot.GetComponentsInChildren<Renderer>(true, stationRenderers);
             originalFov = cameraView.fieldOfView; angles = Vector2.zero; zoom = 48f;
@@ -231,7 +232,7 @@ namespace PirateSlop
         {
             if (PirateSlop.GameVersionOverlay.InterfaceHidden) return;
             if (!player.IsOwner) return;
-            if (!engaged) { if (aimed != null) ContextPrompt.Offer("ПОДЗОРНАЯ ТРУБА · E — смотреть", 40); return; }
+            if (!engaged) return;
             if (mask == null)
             {
                 const int resolution = 512;
@@ -256,8 +257,11 @@ namespace PirateSlop
             GUI.DrawTexture(new Rect(0,0,(Screen.width-size)/2f,size),Texture2D.whiteTexture);
             GUI.DrawTexture(new Rect((Screen.width+size)/2f,0,Screen.width,size),Texture2D.whiteTexture);
             GUI.color=Color.white; GUI.DrawTexture(new Rect((Screen.width-size)/2f,0,size,size),mask);
-            GUI.Label(new Rect(Screen.width/2f-5,Screen.height/2f-10,20,20),"+");
-            ContextPrompt.Draw(portable ? "ПОДЗОРНАЯ ТРУБА · колесо — зум · отпустить ПКМ — выйти" : "ПОДЗОРНАЯ ТРУБА · Колесо — зум · Нажать колесо — метка на 2 мин · E / Esc — выйти"); GUI.color=old;
+            BrassHud.Reticle(new Vector2(Screen.width * .5f, Screen.height * .5f), BrassHud.Scale);
+            if (Time.unscaledTime - viewingStarted < 4f)
+                ContextPrompt.Draw(portable ? Localization.T("Колесо — зум · Отпустить ПКМ — выйти") :
+                    Localization.F("Колесо — зум · Нажать колесо — метка на 2 мин · {0} / Esc — выйти", KeyBindings.Label(GameAction.Use)));
+            GUI.color=old;
             PlayerHud.DrawCompass(cameraView);
             TargetMarkHud.Draw(player, cameraView);
         }

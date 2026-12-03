@@ -171,8 +171,10 @@ namespace PirateSlop
                 else DeathRagdoll.Spawn(transform, transform.position, velocity, spin);
             }
             ApplySnapshot(Current - amount, false);
-            if (network != null) network.DamageFeedback(dealt, IsDead, drowning);
-            else GetComponent<DamageFeedback>()?.ReceiveDamage(dealt, IsDead, drowning);
+            Vector3 damageDirection = attacker != null && attacker != gameObject && !environmental
+                ? (attacker.transform.position - transform.position).normalized : Vector3.zero;
+            if (network != null) network.DamageFeedback(dealt, IsDead, drowning, damageDirection);
+            else GetComponent<DamageFeedback>()?.ReceiveDamage(dealt, IsDead, drowning, damageDirection);
             if (attacker != null && attacker != gameObject)
             {
                 var source = attacker.GetComponent<NetworkHealth>();

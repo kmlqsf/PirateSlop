@@ -11,7 +11,6 @@ namespace PirateSlop
         PlayerInventory inventory;
         CannonHands hands;
         ShipControlHandle hovered, grabbed;
-        SailSystem nearbySails;
         Vector2 pointer;
         float wheelFieldOfView;
         float pendingDrag, nextSend;
@@ -77,7 +76,6 @@ namespace PirateSlop
             if (Mouse.current == null || !Mouse.current.leftButton.isPressed) awaitPrimaryRelease = false;
             if ((hovered != null || grabbed != null) && Mouse.current != null && Mouse.current.leftButton.isPressed) awaitPrimaryRelease = true;
             if (grabbed == null && ropeLockOwned) Release();
-            nearbySails = null;
             if (inventory != null && (inventory.HandsOccupied || (inventory.Fishing != null && inventory.Fishing.IsFishing))) { Release(); Hover(null); return; }
             var mouse = Mouse.current;
             if (!motor.InputActive || motor.OtherLocomotionLocked || motor.IsKnockedBack || (motor.IsSwimming || motor.IsClimbing) || mouse == null || (inventory != null && inventory.Placing) || (hands != null && hands.HasHeldBall))
@@ -90,7 +88,6 @@ namespace PirateSlop
                 {
                     int owner = grabbed.Sails.Owner(grabbed.RopeIndex);
                     if (owner != 0 && owner != Participant || owner == 0 && Time.unscaledTime - grabStarted > 1.5f) { Release(); Hover(null); return; }
-                    nearbySails = grabbed.Sails;
                 }
                 if (grabbed.Capstan != null) { motor.LookAtPoint(grabbed.Capstan.transform.position + Vector3.up * 0.75f); grabbed.Capstan.UpdatePush(motor, grabbed.SpokeIndex); return; }
                 Vector2 delta = mouse.delta.ReadValue();
@@ -187,7 +184,7 @@ namespace PirateSlop
                     wheelFieldOfView = firearm != null ? firearm.UnzoomedFieldOfView : motor.PlayerCamera.fieldOfView;
                 }
                 grabStarted = Time.unscaledTime;
-                if (grabbed.Sails != null) { ropeLockOwned = true; motor.SailPullLocked = true; nearbySails = grabbed.Sails; }
+                if (grabbed.Sails != null) { ropeLockOwned = true; motor.SailPullLocked = true; }
                 if (grabbed.Capstan != null)
                 {
                     if (!grabbed.Capstan.IsAnchored && grabbed.Capstan.Progress >= 1f)
@@ -200,9 +197,7 @@ namespace PirateSlop
                 }
                 Send(true); return;
             }
-            if (hovered != null) { nearbySails = hovered.Sails; return; }
-            foreach (var sails in SailSystem.Active)
-                if (sails.InRange(motor)) { nearbySails = sails; break; }
+
         }
         Vector3 WheelDirection(Transform wheel, Vector2 screenPoint)
         {
@@ -263,62 +258,68 @@ namespace PirateSlop
             if (PirateSlop.GameVersionOverlay.InterfaceHidden) return;
             if (motor == null || !motor.InputActive) return;
             var handle = grabbed != null ? grabbed : hovered;
-            string hint = "";
-            if (handle != null && handle.Sails == null)
+            if (handle != null && handle.Sails == null && InRange(handle))
+                OfferStation(handle);
+            if (handle != null && handle.Sails != null && InRange(handle))
             {
-                if (handle.Helm != null) hint = Localization.T("ЛКМ + движение мышью по кругу — повернуть штурвал");
-                else if (handle.Capstan == null) hint = Localization.T("ЛКМ + мышь вверх/вниз — наклонить ствол");
-                else if (!handle.Capstan.StructurallyAvailable) hint = Localization.T("Шпиль сломан");
-                else if (handle.Capstan.IsAnchored || handle.Capstan.Progress < 1f) hint = Localization.T("ЛКМ + идти по кругу — поднять якорь");
-                else hint = Localization.F("Якорь поднят · Удерживайте {0} 1,5 с, чтобы сбросить", KeyBindings.Label(GameAction.Use));
+                var sails = handle.Sails;
+                int rope = handle.RopeIndex;
+                string name = Localization.T(sails.RopeName(rope));
+                if (grabbed != null)
+                    ContextPrompt.OfferAt(handle.transform, handle.transform.position, Localization.T("↓ Расправить   ↑ Собрать"), fraction: sails.Tension(rope));
+                else if (sails == savedSails && rope == savedRope && Time.unscaledTime < savedUntil)
+                    ShowSecured();
+                else if (sails.Owner(rope) != 0 && sails.Owner(rope) != Participant)
+                    ContextPrompt.Offer(Localization.F("{0} · Канат занят", name), 40);
+                else
+                    ContextPrompt.OfferAt(handle.transform, handle.transform.position, Localization.T("Взять канат"), "ЛКМ");
             }
-            if (handle != null && handle.Cannon != null) hint += "   " + handle.Cannon.Elevation.ToString("F0") + "°";
-            if (handle != null && handle.Helm != null)
-            {
-                float rudder = handle.Helm.CurrentRudderNormalized;
-                hint += Mathf.Abs(rudder) < .008f ? " · РУЛЬ ПРЯМО" : $" · {(rudder < 0f ? "ВЛЕВО" : "ВПРАВО")} {Mathf.Abs(rudder) * 100f:0}%";
-            }
-            if (grabbed != null && grabbed.Helm != null) PirateHudStyle.Diamond(new Vector2(pointer.x, Screen.height - pointer.y), 8, PirateHudStyle.Gold);
-            if (hint.Length > 0 && InRange(handle)) ContextPrompt.Offer(hint, 35);
-            var displayed = nearbySails;
-            if (displayed == null && handle != null && handle.Helm != null) displayed = handle.Helm.GetComponentInParent<SailSystem>();
-            if (displayed == null && Time.unscaledTime < savedUntil) displayed = savedSails;
-            if (displayed == null) return;
-            DrawSails(displayed, handle != null && handle.Sails == displayed ? handle.RopeIndex : -1);
+            else if (savedSails != null && Time.unscaledTime < savedUntil) ShowSecured();
         }
-        void DrawSails(SailSystem sails, int selected)
+
+        void OfferStation(ShipControlHandle handle)
         {
-            float scale = Mathf.Clamp(Screen.height / 1080f, .65f, 1.25f);
-            var matrix = GUI.matrix;
-            GUI.matrix = Matrix4x4.Scale(Vector3.one * scale);
-            float width = 330f, height = 88f + sails.RopeCount * 49f;
-            var panel = new Rect(Screen.width / scale - width - 35f, Screen.height / scale * .5f - height * .5f, width, height);
-            PirateHudStyle.Panel(panel);
-            PirateHudStyle.Label(new Rect(panel.x + 15, panel.y + 8, width - 30, 25), $"ПАРУСА   ·   ТЯГА {sails.EffectiveDeploy * 100f:0}%", PirateHudStyle.Gold);
-            for (int i = 0; i < sails.RopeCount; i++)
+            var target = handle.transform;
+            if (handle.Helm != null)
             {
-                float y = panel.y + 41 + i * 49;
-                bool occupied = sails.Owner(i) != 0;
-                bool own = sails.Owner(i) == Participant;
-                float efficiency = sails.Efficiency(i), value = sails.Tension(i);
-                string state = efficiency <= 0f ? "УТРАЧЕН" : occupied ? own ? "ТЯНЕТЕ" : "ЗАНЯТ" : value <= .005f ? "ОСЛАБЛЕН" : "ЗАКРЕПЛЁН";
-                var color = efficiency < 1f ? new Color(.9f, .46f, .32f) : i == selected ? PirateHudStyle.Gold : PirateHudStyle.Paper;
-                if (i == selected) PirateHudStyle.Fill(new Rect(panel.x + 10, y, width - 20, 45), new Color(.4f, .32f, .17f, .25f));
-                PirateHudStyle.Label(new Rect(panel.x + 20, y, width - 40, 22), $"{i + 1}. {sails.RopeName(i)}   {value * 100f:0}%", color, false, TextAnchor.MiddleLeft);
-                PirateHudStyle.Bar(new Rect(panel.x + 20, y + 26, 138, 8), value, color);
-                if (efficiency > 0f && efficiency < 1f) state += " / УРОН";
-                PirateHudStyle.Label(new Rect(panel.x + 164, y + 20, width - 180, 23), state, color);
+                if (grabbed == null)
+                    ContextPrompt.OfferAt(target, target.position, Localization.T("Взять штурвал"), "ЛКМ", priority: 35);
+                else
+                {
+                    float rudder = handle.Helm.CurrentRudderNormalized;
+                    string direction = Mathf.Abs(rudder) < .008f ? Localization.T("Руль прямо") :
+                        Localization.F(rudder < 0 ? "Руль влево {0}%" : "Руль вправо {0}%", Mathf.RoundToInt(Mathf.Abs(rudder) * 100));
+                    ContextPrompt.OfferAt(target, target.position, direction, priority: 35);
+                    PirateHudStyle.Diamond(new Vector2(pointer.x, Screen.height - pointer.y), 8, BrassHud.Brass);
+                }
+                return;
             }
-            var ship = sails.GetComponent<ShipController>();
-            PirateHudStyle.Label(new Rect(panel.x + 15, panel.yMax - 36, width - 30, 25), ship != null ? $"Ход {ship.Speed:0.0} м/с · каждый парус {100f / Mathf.Max(1, sails.RopeCount):0}%" : "", PirateHudStyle.Muted);
-            GUI.matrix = matrix;
-            if (selected >= 0)
+            if (handle.Capstan == null)
             {
-                bool busy = sails.Owner(selected) != 0 && sails.Owner(selected) != Participant;
-                ContextPrompt.Offer(Localization.T(busy ? "Канат занят другим игроком" : grabbed != null ? "Мышь вниз — расправить · Мышь вверх — собрать · Отпустить ЛКМ — закрепить" : "ЛКМ — взять канат · Мышь вниз — расправить · вверх — собрать"), 40);
+                ContextPrompt.OfferAt(target, target.position, Localization.T("Наклонить ствол"),
+                    grabbed == null ? "ЛКМ" : "↕", priority: 35);
+                return;
             }
-            else if (sails == savedSails && Time.unscaledTime < savedUntil && sails.Owner(savedRope) == 0)
-                ContextPrompt.Offer($"{sails.RopeName(savedRope)}: закреплено {sails.Tension(savedRope) * 100f:0}%", 35);
+            var capstan = handle.Capstan;
+            if (!capstan.StructurallyAvailable)
+                ContextPrompt.OfferAt(target, target.position, Localization.T("Шпиль сломан"), priority: 35);
+            else if (capstan.IsAnchored || capstan.Progress < 1f)
+                ContextPrompt.OfferAt(target, target.position, Localization.T(grabbed == null ? "Поднять якорь" : "Идите по кругу"),
+                    grabbed == null ? "ЛКМ" : null, grabbed == null ? -1 : capstan.Progress, 35);
+            else
+                ContextPrompt.OfferAt(target, target.position, Localization.T("Держать · Сбросить якорь"),
+                    KeyBindings.Label(GameAction.Use), priority: 35);
         }
+
+        void ShowSecured()
+        {
+            if (savedSails.RopeHandles == null || savedRope < 0 || savedRope >= savedSails.RopeHandles.Length) return;
+            var handle = savedSails.RopeHandles[savedRope];
+            if (handle == null || !InRange(handle)) return;
+            float tension = savedSails.Tension(savedRope);
+            ContextPrompt.OfferAt(handle.transform, handle.transform.position,
+                Localization.F("Закреплён {0}%", Mathf.RoundToInt(tension * 100)), fraction: tension);
+        }
+
     }
 }

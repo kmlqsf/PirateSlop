@@ -208,7 +208,7 @@ namespace PirateSlop.Networking
                     break;
                 case Lesson.Load:
                     focus = cannon.Muzzle.position;
-                    line = Localization.T("Поднеси ядро к дулу. Если потерял его, возьми ещё одно у маски.");
+                    line = Localization.T("Выбери слот ядра и поднеси его к дулу. Колесо мыши меняет расстояние.");
                     if (cannon.IsLoaded || hit) Enter(Lesson.Fire);
                     break;
                 case Lesson.Fire:

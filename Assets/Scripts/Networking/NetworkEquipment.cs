@@ -468,10 +468,10 @@ namespace PirateSlop.Networking
             if(IsOwner && WaterRunning) PirateHudStyle.Label(new Rect(28,140,270,30),"Хождение по воде: "+waterRunRemaining.Value+" с",PirateHudStyle.Paper);
             if (!IsOwner || !Active || !motor.InputActive) return;
             if(Scoped) DrawScope();
+            if (HandMortar || !inventory.SelectionHintVisible && action.Value == 0) return;
             if (Item == InventoryItem.IceStaff) { ContextPrompt.Offer(StaffCasting ? "МОРОЗНЫЙ ЛУЧ · подготовка: " + StaffCastRemaining.ToString("0.0") + " с" : "МОРОЗНЫЙ ЛУЧ · удерживать ЛКМ · 30 м", 20); return; }
             if (Staff) { ContextPrompt.Offer(InventoryIcons.ItemName(Item).ToUpperInvariant() + (StaffCasting ? " · подготовка: " + StaffCastRemaining.ToString("0.0") + " с" : Item == InventoryItem.LightningStaff ? " · ЛКМ — удар в точку прицела" : " · ЛКМ — снаряд · мышь — направлять в полёте"), 20); return; }
             if (Item == InventoryItem.ExplosiveBall) { ContextPrompt.Offer("ВЗРЫВНОЕ ЯДРО · ЛКМ — бросить · фитиль 2,5 с", 20); return; }
-            if (HandMortar) { ContextPrompt.Offer(IsReloading ? "РУЧНАЯ МОРТИРА · перезарядка…" : "РУЧНАЯ МОРТИРА · ЛКМ — выстрел · R — перезарядить · " + (LoadedRounds > 0 ? "заряжена" : "пусто"), 20); return; }
             if (Item == InventoryItem.Lantern) { ContextPrompt.Offer("РУЧНОЙ ФОНАРЬ · E — " + (LanternLit(inventory.SelectedSlot) ? "погасить" : "зажечь") + " · G — положить", 20); return; }
             if (Item == InventoryItem.VortexBottle) { ContextPrompt.Offer("БУТЫЛКА ВИХРЯ · удерживать ЛКМ — траектория · отпустить — бросок", 20); return; }
             if (Item == InventoryItem.FogBottle) { ContextPrompt.Offer("БУТЫЛКА ТУМАНА · удерживать ЛКМ — траектория · отпустить — бросок", 20); return; }

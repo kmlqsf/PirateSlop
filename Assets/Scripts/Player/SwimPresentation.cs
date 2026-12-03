@@ -10,7 +10,8 @@ namespace PirateSlop
         Color previousColor;
         FogMode previousMode;
         float previousDensity;
-        float strokeAt, breathWarningAt;
+        float strokeAt, breathWarningAt, swimHintUntil;
+        string swimHint;
         void Awake() { motor = GetComponent<AdvancedPlayerController>(); }
         void OnEnable() { RenderPipelineManager.beginCameraRendering += BeginCamera; RenderPipelineManager.endCameraRendering += EndCamera; }
         void OnDisable()
@@ -40,6 +41,12 @@ namespace PirateSlop
             if (audioReady && below && !submerged && !motor.IsDead) GameAudio.Play(SoundCue.DiveEntry, transform.position);
             submerged = below; audioReady = true;
             if (motor.IsSwimming && !swimming && !GameAudio.HasCue(SoundCue.DiveEntry)) GameAudio.Play(SoundCue.Splash, transform.position, .5f);
+            if (motor.IsLocal && motor.IsSwimming && !swimming)
+            {
+                swimHintUntil = Time.unscaledTime + 3.5f;
+                swimHint = Localization.F("{0} / {1} — всплыть / нырнуть",
+                    KeyBindings.Label(GameAction.Jump), KeyBindings.Label(GameAction.Crouch));
+            }
             if (motor.IsSwimming && !motor.IsDead && motor.PlanarSpeed > .4f && Time.time >= strokeAt)
             { GameAudio.Play(GameAudio.ResolveCue(SoundCue.SwimStroke, SoundCue.Splash), transform.position, GameAudio.HasCue(SoundCue.SwimStroke) ? .65f : .1f); strokeAt = Time.time + 1.2f; }
             swimming = motor.IsSwimming;
@@ -59,9 +66,8 @@ namespace PirateSlop
             }
             if (motor.IsSwimming)
             {
-                if (motor.BreathFraction < .25f) PirateHudStyle.Panel(new Rect(Screen.width * .5f - 180, Screen.height * .5f + 100f, 360, 32), "МАЛО ВОЗДУХА · Space — всплыть");
                 GUI.color = Color.white;
-                ContextPrompt.Offer("WASD — плыть · Shift — быстрее · Space — вверх · Ctrl — вниз", 10);
+                if (Time.unscaledTime < swimHintUntil && motor.BreathFraction >= .25f) ContextPrompt.Offer(swimHint, 10);
                 if (motor.BreathFraction < .99f && GetComponent<PlayerHud>() == null)
                 {
                     var rect = new Rect(Screen.width / 2f - 100, Screen.height - 180, 200, 18);

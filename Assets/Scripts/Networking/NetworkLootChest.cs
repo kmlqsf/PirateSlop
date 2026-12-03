@@ -72,9 +72,11 @@ namespace PirateSlop.Networking
             if (item != InventoryItem.None && swap && !player.CanAddItem(item) && !player.PrepareSwap(item, selected, expected, expectedCount)) return;
             if (item == InventoryItem.None) return;
             var stack = contents[slot];
+            int ammoSlot = CannonAmmo.IsBall(item) ? player.GetComponent<PlayerInventory>().FindAmmoSlot(item) : -1;
             int remaining = stack.Count;
             while (remaining > 0 && player.AddItem(item)) remaining--;
             if (remaining == stack.Count) return;
+            if (ammoSlot >= 0) player.EquipStoredAmmo(ammoSlot);
             stack.Count = remaining;
             if (remaining == 0) stack.Item = InventoryItem.None;
             contents[slot] = stack;

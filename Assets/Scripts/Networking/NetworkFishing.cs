@@ -87,7 +87,16 @@ namespace PirateSlop.Networking
             if (IsPickingUp) return;
             aimed = FindFish();
             if (aimed != null && !aimed.Available) aimed = null;
-            if (aimed != null && !IsFishing && !CarryingCatch && keys[KeyBindings.Use].wasPressedThisFrame) { PickupServerRpc(aimed.NetworkObject, keys.leftShiftKey.isPressed || keys.rightShiftKey.isPressed, inventory.SelectedSlot, inventory.ItemAt(inventory.SelectedSlot), inventory.ItemCount(inventory.SelectedSlot)); return; }
+            if (aimed != null && !IsFishing && !CarryingCatch &&
+                (keys[KeyBindings.Use].wasPressedThisFrame || CannonAmmo.IsBall(aimed.CurrentItem) && mouse.leftButton.wasPressedThisFrame))
+            {
+                bool swap = keys[KeyBindings.Use].wasPressedThisFrame && (keys.leftShiftKey.isPressed || keys.rightShiftKey.isPressed);
+                if (!inventory.CanFitItem(aimed.CurrentItem) && !(swap && inventory.CanSwapItem(aimed.CurrentItem)))
+                    inventory.RejectPickup(aimed.CurrentItem);
+                else
+                    PickupServerRpc(aimed.NetworkObject, swap, inventory.SelectedSlot, inventory.ItemAt(inventory.SelectedSlot), inventory.ItemCount(inventory.SelectedSlot));
+                return;
+            }
             if (CarryingCatch)
             {
                 if (keys[KeyBindings.Drop].wasPressedThisFrame) DropServerRpc();
@@ -261,6 +270,13 @@ namespace PirateSlop.Networking
             if (!GetComponent<NetworkWeapon>().CanAddItem(kind) && (!swap || inventory.SelectedSlot != slot || inventory.ItemAt(slot) != expected || inventory.ItemCount(slot) != expectedCount || !inventory.CanSwapItem(kind))) return false;
             var equipment = GetComponent<NetworkWeapon>();
             if (!equipment.CanAddItem(kind) && (!swap || !equipment.PrepareSwap(kind, slot, expected, expectedCount))) return false;
+            if (CannonAmmo.IsBall(kind))
+            {
+                if (!equipment.CanAddItem(kind) || !target.GetComponent<NetworkFish>().Take()) return false;
+                bool stored = equipment.AddSupplyBalls(kind, 1);
+                if (stored) SoundObserversRpc(SoundCue.Pickup, transform.position);
+                return stored;
+            }
             int destination = inventory.StackSlot(kind);
             bool lanternLit = kind == InventoryItem.Lantern && (target.GetComponent<NetworkLantern>()?.Lit ?? false);
 #if UNITY_EDITOR || PIRATESLOP_UPPER_DESTRUCTION_V2
@@ -423,7 +439,12 @@ namespace PirateSlop.Networking
         {
             if (PirateSlop.GameVersionOverlay.InterfaceHidden) return;
             if (!IsOwner || !motor.InputActive || !Available) return;
-            string hint = aimed != null && !IsFishing && !CarryingCatch ? (inventory.CanFitItem(aimed.CurrentItem) ? (aimed.MonkeyCarried ? "E — забрать у обезьянки " : "E — подобрать ") + aimed.ItemName : inventory.CannotFitHint(aimed.CurrentItem)) : HasFish ? (CarryingCatch ? "Инвентарь заполнен! " : "") + "G — выбросить рыбу · ПКМ — съесть (+25 HP)" : !inventory.RodSelected ? "" :
+            if (aimed != null && !IsFishing && !CarryingCatch && CannonAmmo.IsBall(aimed.CurrentItem) && inventory.CanFitItem(aimed.CurrentItem))
+            {
+                ContextPrompt.OfferAt(aimed.transform, aimed.transform.position, Localization.T("Взять ядро"), "ЛКМ", priority: 45);
+                return;
+            }
+            string hint = aimed != null && !IsFishing && !CarryingCatch ? (inventory.CanFitItem(aimed.CurrentItem) ? (CannonAmmo.IsBall(aimed.CurrentItem) ? Localization.T("ЛКМ — взять ядро") : Localization.F("{0} — взять: {1}", KeyBindings.Label(GameAction.Use), Localization.T(InventoryIcons.ItemName(aimed.CurrentItem)))) : InventoryIcons.ItemName(aimed.CurrentItem)) : HasFish ? (CarryingCatch ? "Инвентарь заполнен! " : "") + "G — выбросить рыбу · ПКМ — съесть (+25 HP)" : !inventory.RodSelected ? "" :
                 stage.Value == 0 ? "ЛКМ — забросить в море" : stage.Value == 1 ? "Заброс…" : stage.Value == 2 ? "Ждите поклёвку… · ПКМ — убрать удочку" : stage.Value == 3 ? "КЛЮЁТ! Зажмите ЛКМ!" : "Держите ЛКМ — вытянуть рыбу: " + Mathf.RoundToInt(progress.Value * 100) + "%";
             if (stage.Value == 4) hint = "ЛКМ — вытянуть: " + InventoryIcons.ItemName(catchItem.Value) + " · " + Mathf.RoundToInt(progress.Value * 100) + "%";
             if (aimed != null && !IsFishing && !CarryingCatch && inventory.CanSwapItem(aimed.CurrentItem)) hint = inventory.SwapHint(aimed.CurrentItem);
@@ -432,7 +453,11 @@ namespace PirateSlop.Networking
             if (!IsEating && hint.Length > 0) ContextPrompt.Offer(hint, IsFishing || CarryingCatch ? 55 : aimed != null ? 45 : 5);
             if (IsEating) ContextPrompt.Offer("Едим рыбу… " + Mathf.CeilToInt((1f - eatProgress.Value) * 3f) + " с", 45);
             if (IsEating || stage.Value == 4)
-                PirateHudStyle.Bar(new Rect(Screen.width * .5f - 290, Screen.height - 126, 580, 6), IsEating ? eatProgress.Value : progress.Value, PirateHudStyle.Gold);
+            {
+                float scale = BrassHud.Scale;
+                BrassHud.Rule(new Rect(Screen.width * .5f - 95 * scale, Screen.height - 134 * scale, 190 * scale, 3 * scale),
+                    IsEating ? eatProgress.Value : progress.Value, BrassHud.Brass);
+            }
         }
     }
 }

@@ -8,8 +8,8 @@ namespace PirateSlop
         public static void Draw(NetworkPlayer player, Camera view)
         {
             if (player == null || !player.IsOwner || view == null || !view.enabled || SessionController.MenuOpen) return;
-            float scale = Mathf.Clamp(Screen.height / 1080f, .7f, 1.25f);
-            float width = Mathf.Min(640f * scale, Screen.width - 32f);
+            float scale = BrassHud.Scale;
+            float width = PlayerHud.CompassWidth;
             float center = Screen.width * .5f;
             float heading = Mathf.Repeat(view.transform.eulerAngles.y, 360f);
             float elapsed = Time.unscaledTime - player.TargetMarksReceivedAt;
@@ -36,12 +36,11 @@ namespace PirateSlop
                     float otherX = center + Mathf.Clamp(otherAngle / 60f, -1f, 1f) * width * .5f;
                     if (Mathf.Abs(otherX - x) < 95f * scale) row++;
                 }
-                float y = (105f + row * 26f) * scale;
-                PirateHudStyle.Diamond(new Vector2(x, 58f * scale), 8f * scale, tint);
+                float y = (84f + row * 26f) * scale;
+                PirateHudStyle.Diamond(new Vector2(x, 54f * scale), 8f * scale, tint);
                 string targetName = mark.Seagull ? "Чайка" : mark.Id.ToString();
                 string label = $"{targetName} · {distance:0} м";
                 if (Mathf.Abs(angle) > 60f) label = angle < 0f ? "‹ " + label : label + " ›";
-                PirateHudStyle.Brush(new Rect(x - 52f * scale, y - 5f, 104f * scale, 30f * scale), PirateHudStyle.Ink);
                 PirateHudStyle.Label(new Rect(x - 55f * scale, y, 110f * scale, 22f * scale), label, tint);
 
                 Vector3 screen = view.WorldToViewportPoint(position);
@@ -66,7 +65,6 @@ namespace PirateSlop
                     }
                 }
                 point.y += overlap * 54f * scale;
-                PirateHudStyle.Brush(new Rect(point.x - 70f * scale, point.y + 12f * scale, 140f * scale, 53f * scale), PirateHudStyle.Ink);
                 PirateHudStyle.Label(new Rect(point.x - 65f * scale, point.y + 15f * scale, 130f * scale, 24f * scale), $"{targetName} · {distance:0} м", tint);
                 PirateHudStyle.Label(new Rect(point.x - 50f * scale, point.y + 37f * scale, 100f * scale, 21f * scale), $"{Mathf.CeilToInt(remaining)} с", PirateHudStyle.Paper);
             }

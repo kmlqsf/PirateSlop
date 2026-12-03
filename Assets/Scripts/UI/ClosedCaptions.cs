@@ -88,8 +88,9 @@ namespace PirateSlop
             active.RemoveAll(caption => caption.Until <= now);
             if (active.Count == 0) return;
             style ??= new GUIStyle(GUI.skin.label) { fontSize = Mathf.Max(16, Screen.height / 48), alignment = TextAnchor.MiddleCenter, wordWrap = false };
-            float lineHeight = style.fontSize * 1.6f;
-            float y = Screen.height * .78f - active.Count * lineHeight;
+            style.fontSize = Mathf.RoundToInt(16 * BrassHud.Scale);
+            float lineHeight = style.fontSize * 1.55f;
+            float y = Screen.height * .12f;
             int depth = GUI.depth; GUI.depth = -90;
             for (int i = 0; i < active.Count; i++)
             {
@@ -98,8 +99,8 @@ namespace PirateSlop
                 var size = style.CalcSize(new GUIContent(text));
                 var rect = new Rect((Screen.width - size.x) * .5f - 12f, y + i * lineHeight, size.x + 24f, lineHeight - 4f);
                 float alpha = Mathf.Clamp01((caption.Until - now) / .4f);
-                PirateHudStyle.Fill(rect, new Color(0f, 0f, 0f, .62f * alpha));
-                style.normal.textColor = new Color(1f, 1f, 1f, alpha);
+                PirateHudStyle.Brush(rect, new Color(.02f, .039f, .052f, .8f * alpha));
+                style.normal.textColor = new Color(BrassHud.Ivory.r, BrassHud.Ivory.g, BrassHud.Ivory.b, alpha);
                 GUI.Label(rect, text, style);
             }
             GUI.depth = depth;

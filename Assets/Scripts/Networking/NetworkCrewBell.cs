@@ -16,6 +16,7 @@ namespace PirateSlop.Networking
         string bellStatus;
         float statusAt;
         bool requested, serverRequested;
+        internal bool RescueRequested => requested;
         void Awake() { motor = GetComponent<AdvancedPlayerController>(); player = GetComponent<NetworkPlayer>(); }
         readonly SyncVar<bool> pulling = new();
         readonly SyncVar<float> pullAmount = new();
@@ -50,7 +51,8 @@ namespace PirateSlop.Networking
             if (wasPulling && !IsPulling && motion != null) motion.SetPull(0);
             wasPulling = IsPulling;
             motor.BellPullLocked = IsPulling;
-            if (IsOwner && motor.IsDead && !player.Eliminated.Value && !requested && !SessionController.MenuOpen && Keyboard.current != null && Keyboard.current[KeyBindings.Reload].wasPressedThisFrame)
+            if (IsOwner && motor.IsDead && !player.Eliminated.Value && player.Ship != null && !player.Ship.IsSinking &&
+                !requested && !SessionController.MenuOpen && Keyboard.current != null && Keyboard.current[KeyBindings.Reload].wasPressedThisFrame)
             { requested = true; RequestRescueServerRpc(); }
             if (!IsOwner) return;
             var mouse = Mouse.current;
@@ -177,17 +179,15 @@ namespace PirateSlop.Networking
         [TargetRpc]
         void RescueTargetRpc(FishNet.Connection.NetworkConnection recipient, int id)
         {
-            crewMessage = "Пират " + id + " ждёт колокола в рубке"; messageUntil = Time.unscaledTime + 5f;
+            crewMessage = Localization.F("Пират {0} ждёт колокола в рубке", id); messageUntil = Time.unscaledTime + 5f;
             GameAudio.Play(SoundCue.Select, transform.position, .7f, true);
         }
         void OnGUI()
         {
             if (PirateSlop.GameVersionOverlay.InterfaceHidden) return;
-            if (Time.unscaledTime < messageUntil && !SessionController.MenuOpen)
+            if (IsOwner && !motor.IsDead && Time.unscaledTime < messageUntil && !SessionController.MenuOpen)
                 PirateHudStyle.Panel(new Rect(Screen.width * .5f - 250, 100, 500, 32), crewMessage);
             if (!IsOwner || SessionController.MenuOpen) return;
-            if (motor.IsDead && !player.Eliminated.Value)
-                ContextPrompt.Draw(requested ? "ЭКИПАЖ · Просьба позвонить в колокол отправлена" : "ЭКИПАЖ · R — попросить позвонить в колокол");
             if (aimed == null) return;
             ContextPrompt.Offer(localPull ? "Удерживайте ЛКМ и тяните мышь вниз · " + Mathf.RoundToInt(localAmount * 100) + "%" : bellStatus, 60);
         }

@@ -9,6 +9,7 @@ namespace PirateSlop
         AdvancedPlayerController player;
         PlayerInventory inventory;
         DirectShipControls controls;
+        PirateSlop.Networking.NetworkWeapon inventoryNetwork;
         Cannonball held;
         SimpleCannon aimed;
         SimpleCannon controlled;
@@ -91,6 +92,9 @@ namespace PirateSlop
         }
         float distance;
         float nextHeldSync, nextLoadRequest;
+        float carryDistance = 1.25f, nextMuzzleScan;
+        SimpleCannon nearMuzzle, submittedMuzzle;
+        bool muzzleRejected, insertionAccepted;
         GameObject selectedVisual;
         PirateSlop.Networking.InventoryItem visibleItem = PirateSlop.Networking.InventoryItem.None;
         AudioSource heldAmmoAudio;
@@ -110,7 +114,7 @@ namespace PirateSlop
             var ball = nearest.collider != null ? nearest.collider.GetComponent<Cannonball>() : null;
             return ball != null && !ball.Loaded;
         }
-        void Awake() { if (GetComponent<CannonDismantle>() == null) gameObject.AddComponent<CannonDismantle>(); player = GetComponent<AdvancedPlayerController>(); inventory = GetComponent<PlayerInventory>(); controls = GetComponent<DirectShipControls>(); }
+        void Awake() { if (GetComponent<CannonDismantle>() == null) gameObject.AddComponent<CannonDismantle>(); inventoryNetwork = GetComponent<PirateSlop.Networking.NetworkWeapon>(); player = GetComponent<AdvancedPlayerController>(); inventory = GetComponent<PlayerInventory>(); controls = GetComponent<DirectShipControls>(); }
         void OnDisable() { LeaveCannon(); Drop(); if (selectedVisual != null) selectedVisual.SetActive(false); if (heldAmmoAudio != null) heldAmmoAudio.Stop(); heldAudioCue = (SoundCue)(-1); }
         void UpdateHeldAmmoAudio()
         {
@@ -141,7 +145,13 @@ namespace PirateSlop
         {
             bool show = inventory != null && inventory.BallSelected && !inventory.HandsOccupied && held == null &&
                 !player.IsDead && !player.IsSwimming && !player.IsClimbing && !player.LocomotionLocked && (controls == null || !controls.IsDragging);
-            if (!show) { if (selectedVisual != null) selectedVisual.SetActive(false); return; }
+            if (!show)
+            {
+                if (selectedVisual != null) selectedVisual.SetActive(false);
+                nearMuzzle = submittedMuzzle = null;
+                insertionAccepted = muzzleRejected = false;
+                return;
+            }
             var item = inventory.BallItem(inventory.SelectedSlot);
             if (selectedVisual == null || visibleItem != item)
             {
@@ -151,17 +161,17 @@ namespace PirateSlop
                 if (network == null || network.DropPrefabs == null || network.DropPrefabs.Length <= prefabIndex || network.DropPrefabs[prefabIndex] == null) return;
                 var template = network.DropPrefabs[prefabIndex].GetComponent<Cannonball>();
                 int index = item == PirateSlop.Networking.InventoryItem.Cannonball ? 0 : item == PirateSlop.Networking.InventoryItem.BoardingHook ? 5 : (int)item - 7;
-                if (template == null || template.AmmoModels == null || index >= template.AmmoModels.Length || template.AmmoModels[index] == null) return;
+                if (template == null || template.AmmoModels == null || index < 0 || index >= template.AmmoModels.Length || template.AmmoModels[index] == null) return;
                 selectedVisual = Instantiate(template.AmmoModels[index]);
                 selectedVisual.name = "SelectedCannonball";
                 player.ViewMotion.Register(selectedVisual.transform);
                 foreach (var collider in selectedVisual.GetComponentsInChildren<Collider>(true)) collider.enabled = false;
                 visibleItem = item;
             }
-            selectedVisual.SetActive(true);
+            if (!selectedVisual.activeSelf && !insertionAccepted) selectedVisual.SetActive(true);
             var camera = player.PlayerCamera;
-            if (player.InputActive && !player.IsThirdPerson && camera != null)
-                selectedVisual.transform.SetPositionAndRotation(camera.transform.TransformPoint(new Vector3(.22f, -.24f, .65f)), camera.transform.rotation);
+            if (player.InputActive && camera != null)
+                selectedVisual.transform.SetPositionAndRotation(CarryRay(camera).GetPoint(carryDistance), camera.transform.rotation);
             else
             {
                 var graphics = transform.Find("PlayerGraphics");
@@ -169,6 +179,98 @@ namespace PirateSlop
                 selectedVisual.transform.SetPositionAndRotation(origin.TransformPoint(new Vector3(.22f, 1.05f, .45f)), origin.rotation);
             }
         }
+        Ray CarryRay(Camera camera)
+        {
+            var view = camera.transform;
+            Vector3 eye = player.IsThirdPerson ? transform.position + Vector3.up * 1.5f : view.position;
+            return new Ray(eye + view.right * .13f - view.up * .14f, view.forward);
+        }
+
+        public void FinishMuzzleRequest(FishNet.Object.NetworkObject ship, int index, bool accepted)
+        {
+            if (submittedMuzzle == null || submittedMuzzle.Network == null || submittedMuzzle.Network.NetworkObject != ship || submittedMuzzle.Index != index) return;
+            insertionAccepted = accepted;
+            if (!accepted) submittedMuzzle = null;
+        }
+
+        void PresentInventoryBall(Camera camera, Mouse mouse)
+        {
+            float scroll = mouse.scroll.ReadValue().y;
+            if (Mathf.Abs(scroll) > .001f) carryDistance = Mathf.Clamp(carryDistance + Mathf.Sign(scroll) * .25f, .65f, 3.5f);
+            var ray = CarryRay(camera);
+            float clearance = carryDistance + .2f;
+            Collider obstacle = null;
+            foreach (var hit in PhysicsQuery.RaycastAll(ray, Mathf.Max(4f, clearance), ~0, QueryTriggerInteraction.Ignore))
+            {
+                if (hit.transform.IsChildOf(transform) || hit.distance >= clearance && obstacle != null) continue;
+                clearance = hit.distance;
+                obstacle = hit.collider;
+            }
+            if (obstacle != null) aimed = obstacle.GetComponentInParent<SimpleCannon>();
+            if (aimed == null)
+                aimed = FindMuzzleHint(camera, Mathf.Min(4f, clearance + .22f));
+            Vector3 point = ray.GetPoint(Mathf.Clamp(clearance - .18f, .12f, carryDistance));
+            selectedVisual.transform.position = point;
+            if (nearMuzzle == null || !nearMuzzle.isActiveAndEnabled || !nearMuzzle.AtMuzzle(point))
+            {
+                nearMuzzle = submittedMuzzle = null;
+                insertionAccepted = muzzleRejected = false;
+                if (Time.unscaledTime < nextMuzzleScan) return;
+                nextMuzzleScan = Time.unscaledTime + .08f;
+                float closest = float.PositiveInfinity;
+                foreach (var shape in PhysicsQuery.OverlapSphere(point, 1.25f, ~0, QueryTriggerInteraction.Ignore))
+                {
+                    var cannon = shape.GetComponentInParent<SimpleCannon>();
+                    if (cannon == null || cannon.Network == null || !cannon.Network.IsClientInitialized || !cannon.AtMuzzle(point)) continue;
+                    float separation = (cannon.Muzzle.position - point).sqrMagnitude;
+                    if (separation >= closest) continue;
+                    nearMuzzle = cannon;
+                    closest = separation;
+                }
+            }
+            if (nearMuzzle == null)
+            {
+                selectedVisual.SetActive(true);
+                return;
+            }
+            if (insertionAccepted && submittedMuzzle == nearMuzzle)
+            {
+                selectedVisual.SetActive(false);
+                return;
+            }
+            if (submittedMuzzle == nearMuzzle) return;
+            if (nearMuzzle.IsLoaded || nearMuzzle.Network.HasBoarding(nearMuzzle.Index) || !nearMuzzle.AcceptsAmmo(inventory.BallItem(inventory.SelectedSlot)))
+            {
+                if (!muzzleRejected)
+                    inventory.ShowMessage(Localization.T(nearMuzzle.IsLoaded ? "Уже заряжено" : nearMuzzle.Network.HasBoarding(nearMuzzle.Index) ? "Трос закреплён" : "Не подходит к этой пушке"));
+                muzzleRejected = true;
+                return;
+            }
+            if (Time.unscaledTime < nextLoadRequest || !nearMuzzle.CanLoadFrom(point)) return;
+            submittedMuzzle = nearMuzzle;
+            nextLoadRequest = Time.unscaledTime + .55f;
+            inventoryNetwork.LoadBall(nearMuzzle, point);
+        }
+
+        SimpleCannon FindMuzzleHint(Camera camera, float distance)
+        {
+            var view = camera.transform;
+            var ray = new Ray(view.position, view.forward);
+            SimpleCannon best = null;
+            float nearest = float.PositiveInfinity;
+            foreach (var hit in PhysicsQuery.SphereCastAll(ray, .24f, distance, ~0, QueryTriggerInteraction.Ignore))
+            {
+                if (hit.distance >= nearest) continue;
+                var cannon = hit.collider.GetComponentInParent<SimpleCannon>();
+                if (cannon == null || cannon.Muzzle == null || cannon.IsLoaded) continue;
+                var muzzle = cannon.Muzzle;
+                if (Vector3.Dot(view.position - muzzle.position, muzzle.forward) <= 0 || !cannon.CanLoadFrom(view.position)) continue;
+                best = cannon;
+                nearest = hit.distance;
+            }
+            return best;
+        }
+
         void Drop()
         {
             if (held != null)
@@ -198,6 +300,11 @@ namespace PirateSlop
             var mouse = Mouse.current;
             if (!player.InputActive || (player.IsSwimming || player.IsClimbing) || player.LocomotionLocked || mouse == null || (controls != null && controls.IsDragging) || (inventory != null && (inventory.Placing || inventory.InteractionUsed))) { Drop(); return; }
             var camera = player.PlayerCamera;
+            if (held == null && inventory != null && inventory.BallSelected && selectedVisual != null)
+            {
+                PresentInventoryBall(camera, mouse);
+                return;
+            }
             var ray = new Ray(camera.transform.position, camera.transform.forward);
             // Ignore the local player's body, including when using F1.
             RaycastHit nearest = default;
@@ -206,23 +313,12 @@ namespace PirateSlop
                 if (!hit.transform.IsChildOf(transform) && (held == null || !hit.transform.IsChildOf(held.transform)) && hit.distance < best)
                 { nearest = hit; best = hit.distance; }
             if (nearest.collider != null) aimed = nearest.collider.GetComponentInParent<SimpleCannon>();
-            if (held == null && inventory != null && inventory.BallSelected && selectedVisual != null && aimed != null &&
-                !aimed.IsLoaded && aimed.AcceptsAmmo(inventory.BallItem(inventory.SelectedSlot)) && aimed.Network != null && aimed.Network.IsClientInitialized &&
-                Time.unscaledTime >= nextLoadRequest && aimed.CanLoadFrom(selectedVisual.transform.position))
-            {
-                nextLoadRequest = Time.unscaledTime + .25f;
-                GetComponent<PirateSlop.Networking.NetworkWeapon>().LoadBall(aimed.Network.NetworkObject, aimed.Index);
-            }
             if (held == null && mouse.leftButton.wasPressedThisFrame && nearest.collider != null)
             {
                 var ball = nearest.collider.GetComponent<Cannonball>();
                 if (ball != null && !ball.Loaded)
                 {
-                    if (ball.Network != null && ball.Network.IsClientInitialized && ball.Network.Crate != null && ball.Network.Crate.Supply == ball)
-                    {
-                        GetComponent<PirateSlop.Networking.NetworkWeapon>().StoreBall(ball.Network.NetworkObject);
-                        return;
-                    }
+                    if (inventoryNetwork != null && inventoryNetwork.IsSpawned || ball.GetComponent<PirateSlop.Networking.NetworkFish>() != null) return;
                     held = ball; distance = Mathf.Clamp(best, .6f, 3f);
                     if (!ball.Body.isKinematic)
                     {
@@ -273,19 +369,38 @@ namespace PirateSlop
             if (PirateSlop.GameVersionOverlay.InterfaceHidden) return;
             if (controlled != null && player.InputActive)
             {
-                PirateHudStyle.Panel(new Rect(Screen.width * .5f - 150f, Screen.height * .5f + 95f, 300f, 30f), Time.unscaledTime < limitUntil ? "ПРЕДЕЛ НАВЕДЕНИЯ" : controlled.StatusLabel);
-                if (controlled.IsLoading) PirateHudStyle.Bar(new Rect(Screen.width * .5f - 135f, Screen.height * .5f + 132f, 270f, 6f), controlled.LoadProgress, PirateHudStyle.Gold);
-                string prompt = controlled.IsIgnited ? "Фитиль горит…" : controlled.IsLoading ? "Зарядка…" : controlled.IsFireQueued ? "Ожидание готовности к выстрелу…" : !controlled.IsLoaded ? (controlled.IsMortar ? "Мортира не заряжена" : "Пушка не заряжена") : "Мышь — прицел · ЛКМ — поджечь фитиль";
-                string action = controlled.IsFireQueued ? "{0} — отменить" : "{0} — выйти";
-                ContextPrompt.Offer(Localization.T(prompt) + " · " + Localization.F(action, KeyBindings.Label(GameAction.Use)), 40);
+                string status = Time.unscaledTime < limitUntil ? Localization.T("Предел наведения") : Localization.T(controlled.StatusLabel);
+                if (Event.current.type == EventType.Repaint)
+                {
+                    float scale = BrassHud.Scale;
+                    var label = new Rect(Screen.width * .5f - 100f * scale, Screen.height * .5f + 67f * scale, 200f * scale, 29f * scale);
+                    BrassHud.Label(label, status, BrassHud.Ivory, Mathf.RoundToInt(16 * scale));
+                    if (controlled.IsLoading)
+                        BrassHud.Rule(new Rect(label.x + 30f * scale, label.yMax, 140f * scale, 3f * scale), controlled.LoadProgress, BrassHud.Brass);
+                }
+                if (controlled.IsLoaded && !controlled.IsLoading && !controlled.IsIgnited && !controlled.IsFireQueued)
+                    ContextPrompt.Offer(Localization.T("ЛКМ — поджечь фитиль"), 40);
+                else if (controlled.IsFireQueued)
+                    ContextPrompt.Offer(Localization.F("{0} — отменить", KeyBindings.Label(GameAction.Use)), 40);
                 return;
             }
             if (player == null || !player.InputActive || player.LocomotionLocked || (controls != null && controls.IsDragging) || (inventory != null && inventory.Placing)) return;
 
+            if (inventory != null && inventory.BallSelected && selectedVisual != null && selectedVisual.activeSelf)
+            {
+                var cannon = nearMuzzle != null ? nearMuzzle : aimed;
+                if (cannon != null && cannon.Muzzle != null && !cannon.IsLoaded && cannon.AcceptsAmmo(inventory.BallItem(inventory.SelectedSlot)))
+                {
+                    var muzzle = cannon.Muzzle;
+                    if (Vector3.Dot(player.PlayerCamera.transform.position - muzzle.position, muzzle.forward) > 0)
+                        ContextPrompt.OfferAt(muzzle, muzzle.position, Localization.T("Поднести к дулу"), priority: 50);
+                }
+                return;
+            }
             if (held == null && aimed == null) return;
-            string text = Localization.F(held != null ? "{0} — в инвентарь • Поднесите ядро к дулу • Колесо — ближе/дальше • Отпустите ЛКМ — бросить" : aimed.IsMortar ? "{0} — прицелиться · поднесите любое ядро к дулу" : "{0} — прицелиться · поднесите ядро к дулу · Shift+{0} 7 с — снять", KeyBindings.Label(GameAction.Use));
-            if (aimed != null) text = aimed.StatusLabel + ((aimed.RemoteOccupied || aimed.Operator != null) && aimed.Operator != player ? " · ЗАНЯТА" : "") + " · " + text;
-            if (text.Length > 0) ContextPrompt.Offer(text, 40);
+            if (held != null) ContextPrompt.Offer(Localization.T("Поднесите ядро к дулу"), 40);
+            else if (aimed.InBreechRange(player))
+                ContextPrompt.Offer(Localization.F("{0} — прицелиться", KeyBindings.Label(GameAction.Use)), 35);
         }
     }
 }

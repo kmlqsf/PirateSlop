@@ -16,6 +16,7 @@
 | [Assets/Resources/BottleGlassShard.mat](<../../Assets/Resources/BottleGlassShard.mat>) | Материал Unity; Предметы, лут и инвентарь |
 | [Assets/Resources/BottleGlassShard.shader](<../../Assets/Resources/BottleGlassShard.shader>) | Шейдер; Предметы, лут и инвентарь |
 | [Assets/Resources/BottleVortex.shader](<../../Assets/Resources/BottleVortex.shader>) | Шейдер; Предметы, лут и инвентарь, Модели и Blender |
+| [Assets/Resources/BrassHudItems.png](<../../Assets/Resources/BrassHudItems.png>) | Изображение / текстура; Меню и HUD |
 | [Assets/Resources/BulletMark.mat](<../../Assets/Resources/BulletMark.mat>) | Материал Unity |
 | [Assets/Resources/BulletMark.shader](<../../Assets/Resources/BulletMark.shader>) | Шейдер |
 | [Assets/Resources/CombatParticles.mat](<../../Assets/Resources/CombatParticles.mat>) | Материал Unity |

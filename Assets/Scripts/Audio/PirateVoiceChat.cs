@@ -137,13 +137,23 @@ namespace PirateSlop
             if (PirateSlop.GameVersionOverlay.InterfaceHidden) return;
             if (!IsSelf || Event.current.type != EventType.Repaint || SessionController.MenuOpen || DeveloperMenu.IsOpen) return;
             using var layout = new HudLayout.Scope(true);
-            PirateHudStyle.Fill(new Rect(24, 100, 310, 32), new Color(.025f, .065f, .08f, .8f));
-            PirateHudStyle.Label(new Rect(34, 100, 290, 32), Transmitting ? "ГОВОРИТЕ · рядом" : Status, Transmitting ? new Color(.46f, .85f, .65f) : PirateHudStyle.Paper, false, TextAnchor.MiddleLeft);
+            float scale = BrassHud.Scale;
+            float top = 103 * scale;
+            if (Transmitting)
+            {
+                BrassHud.HollowDiamond(new Vector2(32 * scale, top + 12 * scale), 4 * scale, BrassHud.Brass);
+                BrassHud.Label(new Rect(42 * scale, top, 104 * scale, 24 * scale), Localization.T("Голос рядом"),
+                    BrassHud.Ivory, Mathf.RoundToInt(14 * scale));
+                top += 25 * scale;
+            }
             int row = 0;
             foreach (var participant in Participants)
             {
                 if (participant.IsSelf || !participant.SpeechDetected) continue;
-                PirateHudStyle.Panel(new Rect(24, 140 + row * 28, 250, 26), participant.DisplayName);
+                var position = new Vector2(32 * scale, top + (row * 23 + 10) * scale);
+                BrassHud.HollowDiamond(position, 4 * scale, BrassHud.Brass);
+                BrassHud.Label(new Rect(position.x + 10 * scale, position.y - 11 * scale, 172 * scale, 22 * scale),
+                    participant.DisplayName, BrassHud.Ivory, Mathf.RoundToInt(14 * scale));
                 if (++row == 4) break;
             }
         }

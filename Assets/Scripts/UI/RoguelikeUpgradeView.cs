@@ -9,8 +9,8 @@ namespace PirateSlop
     public sealed class RoguelikeUpgradeView : IDisposable
     {
         public static readonly Color Ink = new(.075f, .12f, .13f);
-        public static readonly Color Paper = new(.94f, .89f, .76f);
-        public static readonly Color Gold = new(.86f, .69f, .39f);
+        public static readonly Color Paper = BrassHud.Ivory;
+        public static readonly Color Gold = BrassHud.Brass;
         public GameObject Root { get; }
         public Canvas Canvas { get; }
         public Action<int> Picked, Hovered, FilterChanged;
@@ -23,7 +23,7 @@ namespace PirateSlop
         readonly Shader glowShader;
         readonly RectTransform menu, stage, collection, grid, hint, toast;
         readonly GameObject offers, empty;
-        readonly Text title, subtitle, points, hintTitle, hintCount, toastTitle, toastName, footer, detail, pulseLabel;
+        readonly Text title, subtitle, points, hintCount, toastTitle, toastName, footer, detail, pulseLabel;
         readonly Button chooseTab, ownedTab, rerollButton;
         readonly Image hintGlow;
         readonly Text[] filterLabels = new Text[5];
@@ -78,7 +78,6 @@ namespace PirateSlop
             StretchRect(veil.rectTransform);
             veil.raycastTarget = true;
             stage = RectAt("CardTable", menu, Vector2.zero, new Vector2(1320, 840));
-            Label("HeadingKicker", stage, new Vector2(0, 393), new Vector2(500, 22), "ДОЛЯ ЭКИПАЖА", 14, Gold);
             title = Label("Heading", stage, new Vector2(0, 353), new Vector2(800, 62), "Выберите улучшение", 42, Paper, true);
             subtitle = Label("Subtitle", stage, new Vector2(0, 312), new Vector2(780, 28), "Одна карта — ваша. Выбирайте с умом.", 19, Paper);
             chooseTab = SmallButton("ChoiceTab", stage, new Vector2(-174, 276), new Vector2(250, 33), "ВЫБРАТЬ КАРТУ", () => TabChanged?.Invoke(false));
@@ -145,11 +144,11 @@ namespace PirateSlop
             hint = RectAt("AvailableUpgrade", root, new Vector2(-30, 168), new Vector2(300, 82));
             hint.anchorMin = hint.anchorMax = new Vector2(1, 0);
             hint.pivot = new Vector2(1, 0);
-            hintGlow = ImageAt("PulseGlow", hint, Vector2.zero, new Vector2(322, 98), new Color(Gold.r, Gold.g, Gold.b, .2f), rounded);
-            ImageAt("HintInk", hint, Vector2.zero, new Vector2(300, 82), new Color(Ink.r, Ink.g, Ink.b, .96f), rounded);
-            ImageAt("Coin", hint, new Vector2(-110, 0), new Vector2(47, 47), Gold, coin);
-            Label("VKey", hint, new Vector2(-110, 0), new Vector2(47, 47), "V", 27, Ink, true);
-            hintTitle = Label("HintTitle", hint, new Vector2(35, 15), new Vector2(215, 28), "Доступно улучшение", 19, Paper);
+            hintGlow = ImageAt("PulseGlow", hint, new Vector2(0, -27), new Vector2(245, 3), new Color(Gold.r, Gold.g, Gold.b, .2f));
+            ImageAt("HintRule", hint, new Vector2(0, -27), new Vector2(245, 1), Gold);
+            ImageAt("Coin", hint, new Vector2(-110, 0), new Vector2(35, 35), Gold, coin);
+            Label("VKey", hint, new Vector2(-110, 0), new Vector2(47, 47), KeyBindings.Label(GameAction.Upgrades), 20, Ink, true);
+            Label("HintTitle", hint, new Vector2(35, 15), new Vector2(215, 28), Localization.T("Доступно улучшение"), 19, Paper);
             hintCount = Label("HintCount", hint, new Vector2(35, -16), new Vector2(215, 25), "", 16, Gold);
             toast = RectAt("ChosenCardToast", root, new Vector2(0, -109), new Vector2(650, 80));
             toast.anchorMin = toast.anchorMax = new Vector2(.5f, 1);
@@ -308,10 +307,10 @@ namespace PirateSlop
         public void Tick(bool windowOpen, bool hudAllowed, int focused, float time, float deltaTime, bool pulseEnabled, string lead, string message, float until, Color noticeColor)
         {
             menu.gameObject.SetActive(windowOpen);
-            hint.gameObject.SetActive(!windowOpen && hudAllowed && (pointCount > 0 || ownedCount > 0));
+            bool showHud = hudAllowed && !PlayerInventory.LootWindowOpen;
+            hint.gameObject.SetActive(!windowOpen && showHud && pointCount > 0);
             pulseLabel.text = pulseEnabled ? "Сигнал очков: вкл" : "Сигнал очков: выкл";
-            hintTitle.text = pointCount > 0 ? "Доступно улучшение" : "Моя колода";
-            hintCount.text = pointCount > 0 ? Points(pointCount) : ownedCount + " карт  ·  V — открыть";
+            if (pointCount > 0) hintCount.text = Points(pointCount);
             float pulse = pulseEnabled && pointCount > 0 ? .5f + .5f * Mathf.Sin(time * Mathf.PI * 1.25f) : 0;
             hintGlow.color = new Color(Gold.r, Gold.g, Gold.b, pointCount > 0 ? .08f + pulse * .25f : 0);
             hintGlow.rectTransform.localScale = Vector3.one * (1 + pulse * .035f);
@@ -331,7 +330,7 @@ namespace PirateSlop
             bool notice = time < until && !string.IsNullOrEmpty(message);
             footer.text = notice && windowOpen ? lead + ": " + message : collectionShown ? "Колесо мыши — листать колоду" : "1–3 / ← → — карта     Enter — взять";
             footer.color = notice && windowOpen ? Paper : new Color(.8f, .83f, .76f);
-            toast.gameObject.SetActive(notice && !windowOpen && hudAllowed);
+            toast.gameObject.SetActive(notice && !windowOpen && showHud);
             if (!notice) return;
             toastTitle.text = lead == "Получено" ? "КАРТА В ВАШЕЙ КОЛОДЕ" : "ВЫБОР ОБНОВИЛСЯ";
             toastTitle.color = Gold;

@@ -78,9 +78,13 @@ namespace PirateSlop.Ships
         {
             var flooding = pump.Ship != null ? pump.Ship.GetComponent<ShipFlooding>() : null;
             if (flooding == null) return;
-            string prompt = Localization.F("Затопление трюма: {0:0}%", flooding.Level * 100f);
-            if (canPump) prompt += "\n" + Localization.F("Удерживайте {0} — откачивать воду", KeyBindings.Label(GameAction.Use));
-            ContextPrompt.Offer(prompt, 83);
+            if (flooding.Level <= 0f) return;
+            int percent = Mathf.Clamp(Mathf.CeilToInt(flooding.Level * 100f), 1, 100);
+            if (canPump)
+                ContextPrompt.OfferAt(pump.transform, pump.transform.position, Localization.T("Держать · Откачать воду"),
+                    KeyBindings.Label(GameAction.Use), priority: 83);
+            else
+                ContextPrompt.OfferAt(pump.transform, pump.transform.position, Localization.F("Вода в трюме {0}%", percent), priority: 83, whileWorking: true);
         }
         void Release()
         {

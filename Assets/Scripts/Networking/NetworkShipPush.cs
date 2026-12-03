@@ -7,22 +7,26 @@ namespace PirateSlop.Networking
     public sealed class NetworkShipPush : NetworkBehaviour
     {
         NetworkPlayer player;
-        NetworkShip aimed;
         float nextPush;
         void Awake() { player = GetComponent<NetworkPlayer>(); }
         void Update()
         {
             if (!IsOwner) return;
-            aimed = null;
             if (!player.Motor.InputActive || player.Motor.IsDead || player.Motor.IsClimbing || player.Motor.LocomotionLocked || player.Passenger.Ship != null) return;
             var camera = player.Motor.PlayerCamera;
-            foreach (var hit in PirateSlop.PhysicsQuery.RaycastAll(camera.transform.position,camera.transform.forward,3.5f,~0,QueryTriggerInteraction.Ignore))
+            if (camera == null) return;
+            RaycastHit nearest = default;
+            float distance = 3.5f;
+            foreach (var hit in PirateSlop.PhysicsQuery.RaycastAll(camera.transform.position, camera.transform.forward, distance, ~0, QueryTriggerInteraction.Ignore))
             {
-                if(hit.transform.IsChildOf(transform)) continue;
-                var ship=hit.collider.GetComponentInParent<NetworkShip>();
-                if(ship!=null && Outside(ship)) { aimed=ship; break; }
+                if (hit.transform.IsChildOf(transform) || hit.distance >= distance) continue;
+                nearest = hit;
+                distance = hit.distance;
             }
-            if (aimed != null && Keyboard.current != null && Keyboard.current[KeyBindings.Use].wasPressedThisFrame) PushServerRpc(aimed.NetworkObject);
+            var aimed = nearest.collider != null ? nearest.collider.GetComponentInParent<NetworkShip>() : null;
+            if (aimed == null || !Outside(aimed)) return;
+            ContextPrompt.OfferAt(nearest.collider.transform, nearest.point, Localization.T("Оттолкнуть корабль"), KeyBindings.Label(GameAction.Use));
+            if (Keyboard.current != null && Keyboard.current[KeyBindings.Use].wasPressedThisFrame) PushServerRpc(aimed.NetworkObject);
         }
         bool Outside(NetworkShip ship)
         {
@@ -47,12 +51,5 @@ namespace PirateSlop.Networking
         }
         [ObserversRpc(RunLocally=true)]
         void PushAudioObserversRpc(Vector3 point) => GameAudio.Play(SoundCue.Creak,point,.8f);
-        void OnGUI()
-        {
-            if (PirateSlop.GameVersionOverlay.InterfaceHidden) return;
-            if (Event.current.type != EventType.Repaint) return;
-            if(IsOwner && aimed!=null && player.Motor.InputActive)
-                ContextPrompt.Offer("КОРАБЛЬ · E — оттолкнуть корабль", 40);
-        }
     }
 }
