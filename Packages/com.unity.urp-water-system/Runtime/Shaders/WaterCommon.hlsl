@@ -203,21 +203,12 @@ half3 GetDetailCascades(float3 dist)
 
 float4 DetailUVs(float3 positionWS, half noise)
 {
-	half3 dist = GetDetailCascades(positionWS);
-
-	float2 scale = float2(0.16, 0.08);
-	noise *= 0.05;
-
-	float2 s = sin(dist.x);
-	float2 c = cos(dist.x);
-	float2x2 rotA = float2x2(c.x, -s.x, s.x, c.x);
-	
+    float2 scale = float2(.16,.08);
+    noise *= .05;
     float4 output = positionWS.xzxz * scale.xxyy;
-    output.xy += WATER_TIME * 0.2h + noise; // small detail
-    output.zw += WATER_TIME * 0.1h + noise; // medium detail
-	output.xy /= dist.x;
-	output.zw /= dist.y;
-	//output.xy = mul(output.xy, rotA);
+    float2 drift = lerp(float2(.2, .2), float2(-.155, -.09), _MainOceanSurf.x);
+    output.xy += WATER_TIME * drift + noise;
+    output.zw += WATER_TIME * drift * .5 + noise;
     return output;
 }
 
@@ -289,7 +280,11 @@ Varyings WaveVertexOperations(Varyings input)
 	
 	WaveStruct wave;
 	SampleWaves(input.positionWS, opacity, wave);
-	input.normalWS = wave.normal;
+    float3 jacobian = float3(1, 0, 1) - wave.compression;
+    float area = jacobian.x * jacobian.z - jacobian.y * jacobian.y;
+    float2 slope = jacobian.zx * wave.normal.xz - jacobian.y * wave.normal.zx;
+    float3 geometricNormal = float3(slope.x, max(area, .15), slope.y);
+    input.normalWS = lerp(wave.normal, geometricNormal, _MainOceanSurf.x);
     input.positionWS += wave.position;
     input.positionWS.y += WhirlpoolHeight(input.positionWS) + WaterBowHeight(input.positionWS);
     input.normalWS.xz -= WaterBowGradient(input.positionWS) * input.normalWS.y;
@@ -314,9 +309,13 @@ Varyings WaveVertexOperations(Varyings input)
 
 	// Additional data
 	input.additionalData = AdditionalData(input.positionWS, wave);
+    float relief = (input.additionalData.z - .5) * 1.32 + (1 - area) * .32;
+    input.additionalData.z = lerp(input.additionalData.z, saturate(.5 + relief), _MainOceanSurf.x);
 
 	// distance blend
 	half distanceBlend = saturate(abs(length((_WorldSpaceCameraPos.xz - input.positionWS.xz) * 0.005)) - 0.25);
+    float swellFade = smoothstep(90, 490, input.additionalData.y);
+    distanceBlend = lerp(distanceBlend, swellFade, _MainOceanSurf.x);
 	input.normalWS = lerp(input.normalWS, float3(0, 1, 0), distanceBlend);
 
 	return input;
@@ -338,9 +337,12 @@ void InitializeInputData(Varyings input, out WaterInputData inputData, float2 sc
     
     inputData.normalWS = input.normalWS;
     // Detail waves
-	float fade = GetDetailCascades(inputData.positionWS).z;
-    DetailNormals(inputData.normalWS, input.uv, inputData.waterBufferA, depth.x, fade);
+    float3 cascade = GetDetailCascades(inputData.positionWS);
+    inputData.detailBlend = cascade.z;
+    inputData.detailUV = input.uv / max(cascade.xxyy, .0001);
+    DetailNormals(inputData.normalWS, inputData.detailUV, inputData.waterBufferA, depth.x, cascade.z);
     float soften = smoothstep(45, 245, distance(input.positionWS, GetCameraPositionWS())) * _PirateSeaLook.x;
+    soften = lerp(soften, smoothstep(32, 180, input.additionalData.y), _MainOceanSurf.x);
     inputData.normalWS = normalize(lerp(inputData.normalWS, input.normalWS, .68 * soften));
     
 
@@ -361,7 +363,7 @@ void InitializeInputData(Varyings input, out WaterInputData inputData, float2 sc
         inputData.normalWS = normalize(inputData.normalWS);
     }
 
-    inputData.viewDirectionWS = input.viewDirectionWS.xyz;
+    inputData.viewDirectionWS = SafeNormalize(input.viewDirectionWS.xyz);
     
 	inputData.depth.y = depth.x;
 	half4 distortion = DistortionUVs(screenUV.xy, depth.x, inputData.normalWS, input.viewDirectionWS.xyz, input.positionWS);;// * clamp(depth.x, 0, 5);
@@ -371,7 +373,7 @@ void InitializeInputData(Varyings input, out WaterInputData inputData, float2 sc
     inputData.refractionUV = distortion;
     depth.x = depth.x < 0 ? d : depth.x;
 
-    inputData.detailUV = input.uv;
+
 
     inputData.shadowCoord = TransformWorldToShadowCoord(inputData.normalWS);
 
@@ -387,7 +389,7 @@ void InitializeSurfaceData(inout WaterInputData input, out WaterSurfaceData surf
 	surfaceData.scattering = 0;
 
 	// Foam
-	float2 shipFoam = WaterShipFoamMask(input.positionWS);
+	float3 shipFoam = WaterShipFoamMask(input.positionWS);
 	float2 coastalFoam = CoastalShoreMask(input.positionWS);
 	half depthEdge = saturate(input.depth.y * 0.5);
 	half foamShoreRamp = SAMPLE_TEXTURE2D(_BoatAttack_RampTexture, sampler_BoatAttack_Linear_Clamp_RampTexture,  1-depthEdge).r;
@@ -396,7 +398,12 @@ void InitializeSurfaceData(inout WaterInputData input, out WaterSurfaceData surf
     foamShoreRamp *= 1 - coastalFoam.r;
 	half foamWaveRamp = SAMPLE_TEXTURE2D(_BoatAttack_RampTexture, sampler_BoatAttack_Linear_Clamp_RampTexture,  additionalData.w).g;
 	
-	half foamBlendMask = max(foamWaveRamp, foamShoreRamp) + input.waterBufferA.r;// + edgeFoam + input.waterBufferA.r;// max(max(waveFoam, edgeFoam), input.waterFX.r * 2);
+    half swell = _MainOceanSurf.x * (1 - smoothstep(120, 400, additionalData.y));
+    half breaking = smoothstep(.615, .91, additionalData.z + .052 * _MainOceanSurf.y);
+    half leading = smoothstep(.42, .84, additionalData.w);
+    half whitecap = breaking * (.36 + .64 * leading);
+    foamWaveRamp = lerp(foamWaveRamp, max(foamWaveRamp * (.49 + .50 * breaking), whitecap * .98), swell);
+    half foamBlendMask = max(foamWaveRamp, foamShoreRamp) + input.waterBufferA.r;
 	foamBlendMask += (-1 + _BoatAttack_water_FoamIntensity) * 0.5 + .11 * _MainOceanSurf.y * foamWaveRamp;
     foamBlendMask = max(foamBlendMask, saturate(shipFoam.x * 1.8));
 	
@@ -410,8 +417,13 @@ void InitializeSurfaceData(inout WaterInputData input, out WaterSurfaceData surf
 
 	half4 foamA = half4(SAMPLE_TEXTURE2D(_FoamMap, sampler_FoamMap,  input.detailUV.xy * 0.5).rgb, 0); //r=thick, g=medium, b=light
 	half4 foamB = half4(SAMPLE_TEXTURE2D(_FoamMap, sampler_FoamMap,  input.detailUV.zw * 0.5).rgb, 0); //r=thick, g=medium, b=light
-	half4 foam = lerp(foamA, foamB, GetDetailCascades(input.positionWS).z);
+	half4 foam = lerp(foamA, foamB, input.detailBlend);
 	surfaceData.foamMask = length(foam * mask);
+    half lace = smoothstep(.19, .76, foam.g + .55 * foam.b);
+    surfaceData.scattering.g = shipFoam.z * _MainOceanSurf.x;
+    surfaceData.foamMask = max(surfaceData.foamMask, surfaceData.scattering.g * (.08 + .69 * lace));
+    half spray = whitecap * swell * lace * (1 - saturate(shipFoam.y + coastalFoam.r));
+    surfaceData.foamMask = max(surfaceData.foamMask, spray);
     float coastalMask = coastalFoam.g * coastalFoam.r * (1 - shipFoam.y);
     if (_BoatAttack_Whirlpool.x > 0) coastalMask *= smoothstep(.95, 1.15, WhirlpoolRatio(input.positionWS));
     surfaceData.scattering.r = coastalFoam.r * _MainOceanSurf.x * (1 - shipFoam.y);
@@ -481,6 +493,17 @@ half3 WaterShading(WaterInputData input, WaterSurfaceData surfaceData, float4 ad
 
 	// Fresnel
 	half fresnelTerm = CalculateFresnelTerm(input.normalWS, input.viewDirectionWS, distance(input.positionWS, GetCameraPositionWS()));
+    half deep = _BoatAttack_Whirlpool.x > 0 ? 1 - smoothstep(.04, .82, WhirlpoolRatio(input.positionWS)) : 0;
+    half openWater = _MainOceanSurf.x * (1 - deep) * saturate(input.depth.x * .38);
+    half clearWater = openWater * _MainOceanSurf.z;
+    half face = saturate(dot(input.normalWS, input.viewDirectionWS));
+    half skyElevation = 2 * face * input.normalWS.y - input.viewDirectionWS.y;
+    half skyVisibility = smoothstep(-.06, .23, skyElevation);
+    fresnelTerm *= 1 - clearWater * (.08 + .58 * (1 - skyVisibility));
+    half nearSwell = 1 - smoothstep(140, 470, additionalData.y);
+    half waveLevel = lerp(.5, additionalData.z, nearSwell);
+    half shoulder = smoothstep(.32, .77, waveLevel);
+    half ridge = smoothstep(.56, .89, waveLevel);
 	
     // Lighting
 	Light mainLight = GetMainLight(TransformWorldToShadowCoord(input.positionWS), input.positionWS, 1);
@@ -489,7 +512,9 @@ half3 WaterShading(WaterInputData input, WaterSurfaceData surfaceData, float4 ad
 
     // SSS
     half3 directLighting = F_Schlick(0.2, dot(mainLight.direction, input.normalWS)) * mainLight.color;
-    directLighting += saturate(pow(dot(input.viewDirectionWS.xyz, -mainLight.direction) * additionalData.z, 3)) * Absorption(1) * mainLight.color * 2;
+    half throughWave = dot(input.viewDirectionWS, -mainLight.direction);
+    half forwardLight = saturate(throughWave * additionalData.z);
+    directLighting += forwardLight * forwardLight * forwardLight * Absorption(1) * mainLight.color * 2;
 	half3 sss = directLighting * volumeShadow + GI;
 	sss *= Scattering(input.depth.x) * _BoatAttack_Lighting.z;
 
@@ -500,30 +525,53 @@ half3 WaterShading(WaterInputData input, WaterSurfaceData surfaceData, float4 ad
     BRDFData brdfData;
     half alpha = 1;
 	half smoothness = .9 - _PirateSeaLook.x * lerp(.018, .095, fresnelTerm);
+    float3 dxNormal = ddx(input.normalWS);
+    float3 dyNormal = ddy(input.normalWS);
+    half sparkleFilter = saturate(7 * (dot(dxNormal,dxNormal) + dot(dyNormal,dyNormal))) * openWater;
+    smoothness -= .115 * sparkleFilter;
     InitializeBRDFData(half3(0.0, 0.0, 0.0), 0, half3(1, 1, 1), smoothness, alpha, brdfData);
 	half3 spec = DirectBRDFSpecular(brdfData, input.normalWS, mainLight.direction, input.viewDirectionWS) * brdfData.specular;
-	spec *= radiance;// * length(input.normalWS.xz);
+    half3 halfVector = SafeNormalize(mainLight.direction + input.viewDirectionWS);
+    half3 mismatch = input.normalWS - halfVector;
+    half glint = saturate(1 - dot(mismatch, mismatch) * 58);
+    half sunPath = glint * glint * (.21 + ridge * .65) * nearSwell * (1 - .63 * sparkleFilter);
+    spec += half3(1, .94, .79) * sunPath * clearWater;
+	spec *= radiance;
 	spec *= 1 - saturate(surfaceData.foamMask * 2);
 
 	// Foam
 	surfaceData.foam *= (GI + directLighting * mainLight.shadowAttenuation) * 3 * saturate(surfaceData.foamMask) * _BoatAttack_Lighting.y;
     surfaceData.foam *= 1 - half3(.28, .18, .11) * _PirateSeaLook.x;
+    surfaceData.foam *= 1 + clearWater * ridge * half3(.18, .12, .065);
 	
 	// Reflections
 	half3 reflection = SampleReflections(input.normalWS, input.positionWS, input.viewDirectionWS, screenUV);
+    half horizonWeight = clearWater * (1 - smoothstep(.02, .38, skyElevation));
+    half skyLuma = dot(reflection, half3(.2126, .7152, .0722));
+    half3 seaBounce = half3(.34, .82, 1.12) * min(skyLuma, .64);
+    reflection = lerp(reflection, seaBounce, horizonWeight * .87);
 	reflection *= edgeFade;
 
 	// Refraction
 	half3 refraction = Refraction(input.refractionUV, input.depth.x, edgeFade);
 
 	// Do compositing
-	half3 compA = lerp(refraction, reflection, fresnelTerm) + spec + sss;
-	half deep = _BoatAttack_Whirlpool.x > 0 ? 1 - smoothstep(.04, .82, WhirlpoolRatio(input.positionWS)) : 0;
+    half3 body = lerp(refraction, reflection, fresnelTerm) + sss;
     half depthMask = saturate(input.depth.x * .27) * _PirateSeaLook.x;
-    compA *= 1 + (half3(-.23, -.035, .17) - deep * half3(.43, .56, .55)) * depthMask;
-    half crest = smoothstep(.58, .92, additionalData.z) * (.25 + .75 * saturate(dot(-input.viewDirectionWS, mainLight.direction) + .4));
+    half3 grade = 1 + (half3(-.23, -.035, .17) - deep * half3(.43, .56, .55)) * depthMask;
+    half3 waterTint = lerp(half3(.66, .53, .93), half3(.87, 1.04, 1.02), shoulder);
+    half tilted = saturate((1 - input.normalWS.y) * 4);
+    half backlight = smoothstep(-.62, .52, throughWave);
+    half transmission = (.28 + .72 * backlight) * (.74 + .26 * (1 - face));
     half daylight = _MainOceanSurf.x * (1 - deep) * saturate(mainLight.direction.y) * mainLight.shadowAttenuation;
-    compA += half3(.012, .112, .085) * (crest + .72 * surfaceData.scattering.r) * daylight * saturate(mainLight.color);
+    half3 sunColor = daylight * saturate(mainLight.color);
+    half crest = ridge * transmission;
+    half veil = shoulder * (.14 + tilted * .28) + crest;
+    body *= lerp(half3(1, 1, 1), waterTint, clearWater);
+    half3 compA = body * grade + spec * lerp(grade, half3(1, 1, 1), clearWater);
+    compA += half3(.012, .112, .085) * (crest + .72 * surfaceData.scattering.r) * sunColor;
+    compA += half3(.016, .215, .144) * veil * clearWater * sunColor;
+    compA += half3(.028,.205,.168) * surfaceData.scattering.g * (sunColor + .28 * GI);
     half3 compB = compA * saturate(1-surfaceData.foamMask) + surfaceData.foam;
     compB *= 1 - half3(.28, .23, .25) * _PirateSeaLook.y;
     compB += half3(.16, .08, .235) * _PirateSeaLook.z * (.12 + fresnelTerm + .24 * saturate(surfaceData.foamMask));

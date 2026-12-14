@@ -89,6 +89,7 @@ namespace PirateSlop
         CommandBuffer commands;
         Vector2 atlasOrigin;
         float sampledAt;
+        bool mainSea;
         int frame = -1, contactHead, sequence;
         public int ActiveContactCount { get; private set; }
         public int ActiveWakeCount { get; private set; }
@@ -153,6 +154,8 @@ namespace PirateSlop
             float now = Time.time, dt = now - sampledAt;
             if (dt >= .1f)
             {
+                var world = World.ProceduralWorld.Instance;
+                mainSea = world != null && World.MainOceanMap.IsMain(world.Layout);
                 hits.Clear();
                 SampleShips(now, dt);
                 for (int emitted = 0; emitted < 4 && hits.Count > 0; emitted++)
@@ -257,10 +260,12 @@ namespace PirateSlop
                     state.BowTime = now;
                     bowBudget -= 7;
                 }
-                if (near && continuous && sprayBudget > 0 && state.Impact > 1.25f && now - state.SprayTime > .6f && SprayStrength > 0 && spray != null)
+                float drive = mainSea ? Mathf.InverseLerp(2f, 9f, state.BowSpeed) : 0f;
+                if (distance < 140f && continuous && sprayBudget > 0 && state.Impact > 1.25f - .42f * drive &&
+                    now - state.SprayTime > .6f - .26f * drive && SprayStrength > 0 && spray != null)
                 {
                     var origin = ResolveSprayOrigin(state, out var outward);
-                    spray.EmitImpact(origin, state.ImpactWaterVelocity, state.ImpactHullVelocity, outward, Mathf.InverseLerp(1.25f, 3.5f, state.Impact), SprayStrength);
+                    spray.EmitImpact(origin, state.ImpactWaterVelocity, state.ImpactHullVelocity, outward, Mathf.InverseLerp(1.25f - .85f * drive, 3.5f, state.Impact), SprayStrength, drive);
                     state.SprayTime = now;
                     sprayBudget--;
                 }
@@ -353,6 +358,7 @@ namespace PirateSlop
             {
                 if (hull?.Ship == null || !hull.Ship.gameObject.activeInHierarchy) continue;
                 StampHull(hull.Ship);
+                if (mainSea) StampWash(hull, focus, now);
                 StampBowHeight(hull);
             }
             foreach (var packet in contacts)
@@ -373,11 +379,15 @@ namespace PirateSlop
                     float age = now - packet.Born;
                     var position = packet.Position + ocean.FoamHorizontalOffset(packet.Parameter) - packet.WaveOffset;
                     var side = new Vector2(packet.Direction.y, -packet.Direction.x);
-                    float spread = packet.Width + age * .7f;
-                    float strength = packet.Strength * Mathf.Exp(-age / 5f);
-                    Stamp(position + side * spread, side, .9f + age * .14f, packet.Length + age * .12f, strength * .65f, age / WakeLife, packet.Seed, true);
-                    Stamp(position - side * spread, -side, .9f + age * .14f, packet.Length + age * .12f, strength * .65f, age / WakeLife, packet.Seed + 7f, true);
-                    Stamp(position, side, packet.Width + age * .18f, packet.Length + age * .12f, strength * .28f, age / WakeLife, packet.Seed + 13f, true);
+                    float drive = mainSea ? Mathf.Clamp01(packet.Strength) : 0f;
+                    float spread = packet.Width + age * (.7f + drive * .68f);
+                    float strength = packet.Strength * Mathf.Exp(-age / (5f + 2.4f * drive));
+                    float wing = .9f + age * .14f + drive * (.54f + .08f * age);
+                    float span = packet.Length * (1f + .41f * drive) + age * .12f;
+                    float skew = Mathf.Min(.95f, span * .17f) * drive;
+                    Stamp(position + side * spread, side, wing, span, strength * (.65f + .19f * drive), age / WakeLife, packet.Seed, true, skew: -skew);
+                    Stamp(position - side * spread, -side, wing, span, strength * (.65f + .19f * drive), age / WakeLife, packet.Seed + 7f, true, skew: skew);
+                    Stamp(position, side, packet.Width + age * .18f + drive * .75f, span, strength * (.28f + .14f * drive), age / WakeLife, packet.Seed + 13f, true);
                 }
             }
             SurfaceImpactCount = 0;
@@ -397,6 +407,7 @@ namespace PirateSlop
                 stampMesh.SetVertices(vertices); stampMesh.SetUVs(0, uvs); stampMesh.SetUVs(1, ages); stampMesh.SetTriangles(triangles, 0, false);
                 stampMesh.bounds = new Bounds(new Vector3(.5f, .5f, 0), Vector3.one * 4f);
             }
+            stampMaterial.SetFloat("_OpenSea", mainSea ? 1f : 0f);
             stampMaterial.SetVector("_AtlasWorld", new Vector4(atlasOrigin.x, atlasOrigin.y, AtlasExtent, now));
             commands.Clear();
             commands.SetRenderTarget(atlas);
@@ -448,6 +459,46 @@ namespace PirateSlop
             triangles.Add(start); triangles.Add(start + 1); triangles.Add(start + 2);
             triangles.Add(start); triangles.Add(start + 2); triangles.Add(start + 3);
         }
+        void StampWash(HullState hull, Vector3 focus, float now)
+        {
+            var body = hull.Ship.transform;
+            float proximity = 1f - Mathf.InverseLerp(95f, 145f, Vector3.Distance(body.position, focus));
+            float speed = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.6f, 8f, hull.BowSpeed));
+            if (proximity * speed * ContactStrength < .005f) return;
+            var right = new Vector2(body.right.x, body.right.z).normalized;
+            var forward = new Vector2(-right.y, right.x);
+            var center = new Vector2(body.position.x, body.position.z);
+            float widthScale = Mathf.Max(.1f, hull.Ship.HullFootprint.x / 13f) * HullWidthScale;
+            float lengthScale = Mathf.Max(.1f, hull.Ship.HullFootprint.y / 46f) * HullLengthScale;
+            for (int side = 0; side < 2; side++)
+            {
+                var outwards = right * (side == 0 ? -1 : 1);
+                for (int j = 0; j < 18; j++)
+                {
+                    float t = j / 17f;
+                    int probe = j * 2 + side;
+                    float wet = now - hull.SampleTimes[probe] < .3f ? Mathf.InverseLerp(-1.28f, .16f, hull.Gaps[probe]) : 0;
+                    float pressure = .49f + .47f * t * t + .18f * (1 - t);
+                    float strength = ContactStrength * speed * proximity * pressure * wet;
+                    float beam = Width(j) * widthScale;
+                    float z = Mathf.Lerp(-WaterlineStern, WaterlineBow, t) * lengthScale;
+                    float reach = .65f + speed * (1.28f - .58f * t);
+                    int start = vertices.Count;
+                    for (int edge = 0; edge < 2; edge++)
+                    {
+                        var world = center + forward * z + outwards * (beam + (edge == 0 ? -.38f : reach));
+                        var uv = (world - atlasOrigin) / AtlasExtent;
+                        vertices.Add(new Vector3(uv.x, uv.y, 0));
+                        uvs.Add(new Vector2(edge, t));
+                        ages.Add(new Vector4(0, 0, strength, 5));
+                    }
+                    if (j == 0) continue;
+                    triangles.Add(start-2); triangles.Add(start-1); triangles.Add(start);
+                    triangles.Add(start); triangles.Add(start-1); triangles.Add(start+1);
+                }
+            }
+        }
+
         void StampHull(ShipController ship)
         {
             var body = ship.transform;
@@ -475,7 +526,7 @@ namespace PirateSlop
             }
         }
 
-        void Stamp(Vector2 position, Vector2 axis, float width, float length, float strength, float age, float seed, bool wake = false, int kind = -1)
+        void Stamp(Vector2 position, Vector2 axis, float width, float length, float strength, float age, float seed, bool wake = false, int kind = -1, float skew = 0f)
         {
             if (position.x < atlasOrigin.x - 24 || position.y < atlasOrigin.y - 24 || position.x > atlasOrigin.x + AtlasExtent + 24 || position.y > atlasOrigin.y + AtlasExtent + 24) return;
             var along = new Vector2(-axis.y, axis.x) * length;
@@ -484,7 +535,7 @@ namespace PirateSlop
             for (int i = 0; i < 4; i++)
             {
                 var uv = new Vector2(i == 0 || i == 3 ? -1 : 1, i < 2 ? -1 : 1);
-                var point = (position + across * uv.x + along * uv.y - atlasOrigin) / AtlasExtent;
+                var point = (position + across * uv.x + (along + axis * skew) * uv.y - atlasOrigin) / AtlasExtent;
                 vertices.Add(new Vector3(point.x, point.y, 0)); uvs.Add(uv); ages.Add(new Vector4(age, seed, strength, kind >= 0 ? kind : wake ? 2 : 0));
             }
             triangles.Add(start); triangles.Add(start + 1); triangles.Add(start + 2);

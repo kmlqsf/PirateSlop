@@ -30,7 +30,7 @@ Shader "PirateSlop/DistantScenery"
         float Visibility(V input)
         {
             float distance = length(input.world - GetCameraPositionWS());
-            float nearFade = smoothstep(650, 950, distance);
+            float nearFade = smoothstep(795, 945, distance);
             float farFade = 1 - smoothstep(4200, 5000, distance);
             float dither = frac(52.9829189 * frac(dot(input.positionCS.xy, float2(.06711056, .00583715))));
             clip(nearFade * farFade - dither - .001);

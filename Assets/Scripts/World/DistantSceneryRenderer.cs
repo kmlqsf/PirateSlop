@@ -81,11 +81,17 @@ namespace PirateSlop.World
                 if (template == null) return;
                 material = new Material(template) { name = "DistantScenery", enableInstancing = true, hideFlags = HideFlags.HideAndDontSave };
             }
-            float night = TestSkyDayNight.Active != null ? Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.58f, 1f, TestSkyDayNight.Active.CurrentBlend)) : 0f;
+            var sky = TestSkyDayNight.Active;
+            float night = sky != null ? sky.NightSky : 0f;
+            float light = sky != null ? sky.ClearDay : 0f;
+            float warm = sky != null ? sky.Sunset * (1f - sky.Overcast) : 0f;
             properties ??= new MaterialPropertyBlock();
-            float light = Shader.GetGlobalVector("_MainOceanSurf").z;
-            var stone = Color.Lerp(Color.Lerp(new Color(.24f, .31f, .33f), new Color(.21f, .335f, .405f), light), new Color(.018f, .026f, .04f), night);
-            var haze = Color.Lerp(Color.Lerp(new Color(.58f, .7f, .76f), new Color(.74f, .83f, .855f), light), new Color(.045f, .065f, .10f), night);
+            var stone = Color.Lerp(new Color(.24f, .31f, .33f), new Color(.22f, .336f, .398f), light);
+            var haze = Color.Lerp(new Color(.58f, .7f, .76f), new Color(.724f, .824f, .868f), light);
+            stone = Color.Lerp(stone, new Color(.302f, .255f, .315f), warm);
+            haze = Color.Lerp(haze, new Color(.826f, .643f, .548f), warm);
+            stone = Color.Lerp(stone, new Color(.018f, .026f, .04f), night);
+            haze = Color.Lerp(haze, new Color(.045f, .065f, .10f), night);
             properties.SetColor("_Stone", stone);
             properties.SetColor("_Haze", haze);
             Shader.SetGlobalColor("_WorldHorizonStone", stone.linear);

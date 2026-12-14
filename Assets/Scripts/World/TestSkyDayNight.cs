@@ -18,6 +18,9 @@ namespace PirateSlop.World
         public float CurrentBlend { get; private set; }
         public float Overcast { get; private set; }
         public float Flash { get; private set; }
+        public float ClearDay { get; private set; }
+        public float Sunset { get; private set; }
+        public float NightSky { get; private set; }
         StormWeatherController weather;
         StormVolumeController weatherOwner;
         float velocity;
@@ -26,6 +29,7 @@ namespace PirateSlop.World
         Fog skyFog;
         WhiteBalance balance;
         ColorAdjustments grade;
+        ShadowsMidtonesHighlights oceanTones;
         RenderPipelineAsset previousPipeline;
         Material previousSkybox;
         Light previousSun;
@@ -115,12 +119,14 @@ namespace PirateSlop.World
             bool gameplay = storm != null && storm.TestCloudWall && storm.Ready;
             var viewer = gameplay ? Camera.main : null;
             var world = ProceduralWorld.Instance;
-            bool mainSea = gameplay && world != null && world.Layout != null && world.Layout.Points.Count > 0 && world.Layout.Points[0].Tag == MainOceanMap.Marker;
-            float clearDay = mainSea ? (1f - sunset) * (1f - Overcast) : 0f;
+            bool mainSea = gameplay && !storm.IsMenuPreview && world != null && world.Layout != null &&
+                world.Layout.Points.Count > 0 && world.Layout.Points[0].Tag == MainOceanMap.Marker;
             float cover = 0f;
             if (viewer != null)
             {
-                var anchor = storm.CurrentCenter + Vector3.up * Mathf.Max(6000, storm.CurrentRadius * 1.5f);
+                float altitude = Mathf.Max(6000f, storm.CurrentRadius * 1.5f);
+                if (mainSea) altitude *= Mathf.Lerp(.94f, .67f, daylightStyle);
+                var anchor = storm.CurrentCenter + Vector3.up * altitude;
                 Vector3 position = viewer.transform.position;
                 var direction = (anchor - position).normalized;
                 var centeredSun = Quaternion.LookRotation(-direction, Vector3.forward);
@@ -143,9 +149,15 @@ namespace PirateSlop.World
             Overcast = Mathf.Lerp(Overcast, cover, 1f - Mathf.Exp(-Time.deltaTime * 2.4f));
             float flash = weather != null && weather.isActiveAndEnabled ? weather.SkyFlash * cover : 0f;
             Flash = Mathf.Max(flash, Flash * Mathf.Exp(-Time.deltaTime * 8f));
-            daylight = Color.Lerp(daylight, new Color(1f, .925f, .792f), clearDay * .64f);
-            Sun.color = Color.Lerp(daylight, new Color(1f, .48f, .22f), sunset);
-            Sun.intensity = Mathf.Lerp(3.03f, .8f, sunset) * (1f - dusk);
+            Sunset = sunset;
+            NightSky = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.58f, 1f, t));
+            ClearDay = mainSea ? (1f - sunset) * (1f - Overcast) : 0f;
+            float goldenHour = mainSea ? sunset * (1f - NightSky) * (1f - Overcast) : 0f;
+            if (mainSea) daylight = Color.Lerp(new Color(1f, .975f, .933f), new Color(1f, .917f, .817f), daylightStyle);
+            var lowSun = mainSea ? new Color(1f, .585f, .342f) : new Color(1f, .48f, .22f);
+            Sun.color = Color.Lerp(daylight, lowSun, sunset);
+            float noon = mainSea ? Mathf.Lerp(2.84f, 3.12f, daylightStyle) : 3.03f;
+            Sun.intensity = Mathf.Lerp(noon, mainSea ? .94f : .8f, sunset) * (1f - dusk);
             Sun.color = Color.Lerp(Sun.color, new Color(.71f, .80f, 1f), Overcast * .89f);
             Sun.color = Color.Lerp(Sun.color, new Color(.85f, .72f, 1f), Flash);
             Sun.intensity *= 1f - .51f * Overcast + .62f * Flash;
@@ -156,7 +168,8 @@ namespace PirateSlop.World
             Moon.enabled = moonMain;
             RenderSettings.sun = moonMain ? Moon : Sun;
             sky.moonBody.Override(moonMain);
-            sky.exposure.Override(Mathf.Lerp(gameplay ? .48f * (1f - sunset) : 0f, -3.5f, night) - .38f * Overcast);
+            float skyExposure = Mathf.Lerp(gameplay ? .48f * (1f - sunset) : 0f, -3.5f, night) - .38f * Overcast;
+            sky.exposure.Override(skyExposure - .09f * ClearDay + .08f * goldenHour);
             bool gameWeather = storm != null && !storm.IsMenuPreview;
             var horizon = Color.Lerp(gameWeather ? new Color(.94f, .97f, 1f) : Color.white, new Color(1f, .92f, .84f), daylightStyle);
             var zenith = Color.Lerp(gameWeather ? new Color(.46f, .74f, 1f) : Color.white, new Color(.39f, .64f, .95f), daylightStyle);
@@ -165,26 +178,39 @@ namespace PirateSlop.World
                 horizon = Color.Lerp(new Color(.72f, .9f, 1f), new Color(.93f, .88f, .85f), sunset);
                 zenith = Color.Lerp(new Color(.29f, .65f, 1f), zenith, sunset);
             }
-            horizon = Color.Lerp(horizon, new Color(.86f, .942f, 1f), clearDay * .72f);
-            zenith = Color.Lerp(zenith, new Color(.17f, .54f, .98f), clearDay);
+            horizon = Color.Lerp(horizon, new Color(.815f, .932f, 1f), ClearDay);
+            zenith = Color.Lerp(zenith, new Color(.195f, .565f, .955f), ClearDay);
+            horizon = Color.Lerp(horizon, new Color(1f, .79f, .61f), goldenHour);
+            zenith = Color.Lerp(zenith, new Color(.33f, .445f, .74f), goldenHour);
             horizon = Color.Lerp(horizon, new Color(.55f, .65f, .84f), Overcast);
             zenith = Color.Lerp(zenith, new Color(.35f, .41f, .64f), Overcast);
             sky.horizonTint.Override(Color.Lerp(horizon, new Color(.68f, .76f, .92f), night));
             sky.zenithTint.Override(Color.Lerp(zenith, new Color(.55f, .67f, .9f), night));
-            if (gameplay)
+            float exposure = .16f * (1f - sunset) + .09f * Overcast;
+            if (mainSea)
             {
-                float daylightGrade = 1f - sunset;
-                balance?.temperature.Override(-6f * daylightGrade + 4f * clearDay - 5f * Overcast);
-                grade?.postExposure.Override(.16f * daylightGrade + .09f * Overcast);
+                exposure -= .095f * ClearDay + .09f * Overcast + .065f * Flash;
+                exposure += .075f * goldenHour;
+                balance?.temperature.Override(-1.5f * ClearDay - 3f * goldenHour - 4f * Overcast);
+                balance?.tint.Override(1.6f * ClearDay + .6f * goldenHour);
             }
+            else if (gameplay)
+            {
+                balance?.temperature.Override(-6f * (1f - sunset) - 5f * Overcast);
+                balance?.tint.Override(0f);
+            }
+            if (gameplay) grade?.postExposure.Override(exposure);
+            GameSettings.SetOceanExposure(mainSea ? exposure : (float?)null);
+            ApplyOceanTones(mainSea, goldenHour);
             float ambientRise = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.28f, .48f, t));
             float ambientNight = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.58f, 1f, t));
             Color ambient = Color.Lerp(new Color(.30f, .29f, .30f).linear, new Color(.25f, .29f, .38f).linear * .5f, ambientNight);
             Color floor = gameplay ? new Color(.047f, .072f, .108f) : new Color(.012f, .020f, .034f) * daylightStyle;
             floor = Color.Lerp(floor, new Color(.049f, .064f, .112f), Overcast);
-            floor = Color.Lerp(floor, new Color(.053f, .091f, .146f), clearDay);
+            floor = Color.Lerp(floor, new Color(.068f, .099f, .132f), ClearDay);
+            ambient = Color.Lerp(ambient, new Color(.098f, .089f, .122f), goldenHour);
             sky.ambientFloor.Override(Color.Lerp(floor, ambient, ambientRise).gamma);
-            RenderSettings.reflectionIntensity = Mathf.Lerp(1f, .6f, night);
+            RenderSettings.reflectionIntensity = Mathf.Lerp(1f, .6f, night) - .065f * ClearDay;
             if (waterMaterial != null)
             {
                 float waterBrightness = Mathf.Lerp(1f, .18f, night);
@@ -205,6 +231,31 @@ namespace PirateSlop.World
             }
         }
 
+        void ApplyOceanTones(bool mainSea, float goldenHour)
+        {
+            var preset = GameSettings.Preset;
+            if (!mainSea || preset != PicturePreset.SeaLight && preset != PicturePreset.Trailer)
+            {
+                if (oceanTones != null) oceanTones.active = false;
+                return;
+            }
+            if (oceanTones == null)
+            {
+                if (!runtimeProfile.TryGet(out oceanTones)) oceanTones = runtimeProfile.Add<ShadowsMidtonesHighlights>();
+                oceanTones.shadowsStart.Override(.015f);
+                oceanTones.shadowsEnd.Override(.26f);
+                oceanTones.highlightsStart.Override(.58f);
+                oceanTones.highlightsEnd.Override(1.15f);
+            }
+            oceanTones.active = true;
+            float strength = preset == PicturePreset.Trailer ? 1f : .76f;
+            float fill = strength * (ClearDay + .62f * goldenHour);
+            float rolloff = strength * (ClearDay + .5f * goldenHour + .32f * Overcast);
+            oceanTones.shadows.Override(new Vector4(1f - .016f * fill, 1f, 1f + .012f * fill, .014f * fill));
+            oceanTones.midtones.Override(new Vector4(1f + .008f * fill, 1f, 1f - .009f * fill, .002f * fill));
+            oceanTones.highlights.Override(new Vector4(1f, 1f, 1f, -.092f * rolloff));
+        }
+
         static Color DimWater(Color color, float brightness)
         {
             return new Color(color.r * brightness, color.g * brightness, color.b * brightness, color.a);
@@ -214,7 +265,11 @@ namespace PirateSlop.World
         {
             if (!initialized) return;
             initialized = false;
-            if (Active == this) Active = null;
+            if (Active == this)
+            {
+                Active = null;
+                GameSettings.SetOceanExposure(null);
+            }
             Sun.enabled = false;
             Moon.enabled = false;
             Environment.enabled = false;

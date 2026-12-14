@@ -25,7 +25,7 @@
 | [Assets/Shaders/IslandTerrain.shader](<../../Assets/Shaders/IslandTerrain.shader>) | Шейдер |
 | [Assets/Shaders/MastFloodGauge.shader](<../../Assets/Shaders/MastFloodGauge.shader>) | Шейдер; Повреждения корпуса, ремонт и затопление |
 | [Assets/Shaders/OvercastSky.shader](<../../Assets/Shaders/OvercastSky.shader>) | Шейдер |
-| [Assets/Shaders/Sail.shader](<../../Assets/Shaders/Sail.shader>) | Шейдер; Паруса и канаты |
+| [Assets/Shaders/Sail.shader](<../../Assets/Shaders/Sail.shader>) | Шейдер; Движение корабля и палуба, Паруса и канаты |
 | [Assets/Shaders/Seabed.shader](<../../Assets/Shaders/Seabed.shader>) | Шейдер |
 | [Assets/Shaders/ShipMastLit.shader](<../../Assets/Shaders/ShipMastLit.shader>) | Шейдер; Движение корабля и палуба |
 | [Assets/Shaders/ShipWaterInterior.hlsl](<../../Assets/Shaders/ShipWaterInterior.hlsl>) | Код шейдера; Движение корабля и палуба, Мир, острова и океан, Шторм, зона, дождь и объёмный туман, Тестовая карта и водоворот |

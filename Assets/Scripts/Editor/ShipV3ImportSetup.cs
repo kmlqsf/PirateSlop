@@ -278,6 +278,7 @@ namespace PirateSlop.EditorTools
             if (rig.ChainLinks == null || rig.ChainLinks.Length == 0) return;
             var first = rig.ChainLinks.First(t => t != null);
             var copy = new Material(first.GetComponent<MeshRenderer>().sharedMaterial) { name = "AnchorChainInstanced", enableInstancing = true };
+            ApplyFinish("AnchorChainInstanced", copy);
             string path = Folder + "/Materials/AnchorChainInstanced.mat";
             var material = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (material == null) { AssetDatabase.CreateAsset(copy, path); material = copy; }
@@ -457,6 +458,71 @@ namespace PirateSlop.EditorTools
             joint.projectionDistance = .03f; joint.projectionAngle = 4f;
         }
 
+        static readonly Dictionary<string, (Color tint, float gloss, float relief, float metal, bool timber)> finishes = new()
+        {
+            ["V4_Deck_Ship_Art_Deck_Worn_Oak_V0"] = (new Color(.98f,1f,1.04f), .31f, .81f, 0, true),
+            ["V4_Deck_Ship_Art_Deck_Worn_Oak_V1"] = (new Color(1.035f,1.047f,1.061f), .35f, .74f, 0, true),
+            ["V4_Deck_Ship_Art_Deck_Worn_Oak_V2"] = (new Color(.953f,.957f,.97f), .285f, .83f, 0, true),
+            ["V4_Deck_Ship_Art_Deck_Worn_Oak_V3"] = (new Color(1.009f,1.034f,1.072f), .32f, .78f, 0, true),
+            ["V4_Hull_Ship_Art_Hull_Honey_Oak_V0"] = (new Color(.974f,.96f,.94f), .425f, .76f, 0, true),
+            ["V4_Hull_Ship_Art_Hull_Honey_Oak_V1"] = (new Color(1.02f,.992f,.976f), .395f, .8f, 0, true),
+            ["V4_Hull_Ship_Art_Hull_Honey_Oak_V2"] = (new Color(.951f,.937f,.931f), .37f, .74f, 0, true),
+            ["V4_Hull_Ship_Art_Hull_Honey_Oak_V3"] = (new Color(.987f,.993f,.998f), .41f, .79f, 0, true),
+            ["V4_Frame_Ship_Art_Frame_Warm_Timber"] = (new Color(.914f,.898f,.898f), .285f, .84f, 0, true),
+            ["V4_RaisedRib_Ship_Art_Frame_Warm_Timber"] = (new Color(.955f,.951f,.944f), .345f, .78f, 0, true),
+            ["Ship_Art_Fracture_Fresh_Wood"] = (new Color(1.05f,1.043f,1.025f), .165f, .83f, 0, true),
+            ["V5_Ship_Art_Rail_Continuous_Carving"] = (new Color(1f,1.004f,1.022f), .46f, .72f, 0, true),
+            ["V5_Ship_Art_Balusters"] = (new Color(.969f,.958f,.955f), .37f, .8f, 0, true),
+            ["V5_Ship_Art_Helm_Wheel"] = (new Color(1.057f,1.046f,1.003f), .49f, .76f, 0, true),
+            ["V5_Ship_Art_Helm_Pedestal"] = (new Color(.977f,.968f,.951f), .36f, .74f, 0, true),
+            ["V5_Ship_Art_Yards"] = (Color.white, .31f, .59f, 0, true),
+            ["V6_Ship_Art_Yards_Tiled"] = (Color.white, .31f, .59f, 0, true),
+            ["V5_Ship_Art_RiggingBlock"] = (Color.white, .34f, .58f, 0, true),
+            ["Ship_Art_Bollards.001"] = (new Color(.96f,.944f,.936f), .34f, .74f, 0, true),
+            ["Ship_Hemp_Rope_PBR.001"] = (new Color(1.075f,1.085f,1.11f), .07f, .36f, 0, false),
+            ["Ship_Hemp_Rope_PBR"] = (new Color(1.055f,1.065f,1.082f), .095f, .49f, 0, false),
+            ["Ship_Art_Boarding_Hemp.001"] = (new Color(1.08f,1.072f,1.035f), .1f, .51f, 0, false),
+            ["V8_ShipBell_PullRope"] = (new Color(.94f,.926f,.9f), .095f, .54f, 0, false),
+            ["V8_ShipBell_Body"] = (new Color(1f,.983f,.935f), .585f, .47f, .78f, false),
+            ["V8_ShipBell_Clapper"] = (Color.white, .47f, .56f, .68f, false),
+            ["V8_ShipBell_Bracket"] = (Color.white, .36f, .61f, .52f, false),
+            ["V3_Lantern_Bracket_ForgedIron"] = (new Color(.235f,.214f,.193f), .385f, 1, .66f, false),
+            ["V19_Stern_Lantern_ForgedIron"] = (new Color(.292f,.275f,.246f), .405f, 1, .7f, false),
+            ["V9_Anchor_Forged_Iron_PBR"] = (new Color(.36f,.377f,.386f), .345f, 1, .72f, false),
+            ["V2_Oxidized_Iron"] = (new Color(.252f,.269f,.265f), .32f, 1, .62f, false),
+            ["AnchorChainInstanced"] = (new Color(.252f,.269f,.265f), .32f, 1, .62f, false)
+        };
+
+        static void ApplyFinish(string name, Material material)
+        {
+            if (!finishes.TryGetValue(name, out var finish)) return;
+            if (finish.timber)
+            {
+                var shader = Shader.Find("PirateSlop/Ship Mast Lit");
+                if (shader == null) throw new InvalidOperationException("Missing ship timber shader");
+                material.shader = shader;
+                material.EnableKeyword("_SHIP_TIMBER");
+                if (material.GetTexture("_BumpMap") != null) material.EnableKeyword("_NORMALMAP");
+            }
+            material.SetColor("_BaseColor", finish.tint);
+            material.SetFloat("_Smoothness", finish.gloss);
+            material.SetFloat("_BumpScale", finish.relief);
+            material.SetFloat("_Metallic", finish.metal);
+        }
+
+        [MenuItem("PirateSlop/Ship V3/Apply Material Finishes")]
+        public static void ApplyMaterialFinishes()
+        {
+            foreach (string name in finishes.Keys)
+            {
+                var material = AssetDatabase.LoadAssetAtPath<Material>(Folder + "/Materials/" + name + ".mat");
+                if (material == null) throw new InvalidOperationException("Missing ship material " + name);
+                ApplyFinish(name, material);
+                EditorUtility.SetDirty(material);
+                AssetDatabase.SaveAssetIfDirty(material);
+            }
+        }
+
         static void ImportMaterials()
         {
             materials = new Dictionary<string, Material>();
@@ -492,6 +558,7 @@ namespace PirateSlop.EditorTools
                     material.EnableKeyword("_EMISSION"); material.SetColor("_EmissionColor", new Color(.65f, .22f, .045f));
                 }
                 ConfigureLanternGlass(material);
+                ApplyFinish(name, material);
                 materials.Add(name, material); EditorUtility.SetDirty(material);
             }
             AssetDatabase.SaveAssets();

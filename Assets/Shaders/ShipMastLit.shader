@@ -37,6 +37,7 @@ Shader "PirateSlop/Ship Mast Lit"
             #pragma vertex LitPassVertex
             #pragma fragment LitPassFragment
             #pragma shader_feature_local _NORMALMAP
+            #pragma shader_feature_local_fragment _SHIP_TIMBER
             #pragma shader_feature_local_fragment _METALLICSPECGLOSSMAP
             #pragma shader_feature_local_fragment _OCCLUSIONMAP
             #pragma shader_feature_local_fragment _EMISSION
@@ -68,10 +69,22 @@ Shader "PirateSlop/Ship Mast Lit"
             void InitializeStandardLitSurfaceData(float2 uv,out SurfaceData data)
             {
                 InitializeOriginalMastSurfaceData(uv,data);
+                #if defined(_SHIP_TIMBER)
+                half value = dot(data.albedo, half3(.28,.61,.11));
+                half grain = smoothstep(.029,.151,value);
+                half ridge = saturate(dot(data.normalTS.xy,data.normalTS.xy)*3);
+                half polish = saturate(.19 + .92*grain - .38*ridge);
+                data.smoothness *= lerp(.62,1.19,polish);
+                data.occlusion *= lerp(.84,1,grain);
+                data.albedo *= lerp(half3(.94,.92,.89),half3(1.055,1.095,1.145),grain);
+                #else
                 half3 broadColor=SAMPLE_TEXTURE2D_LOD(_BaseMap,sampler_BaseMap,uv,6).rgb;
                 half3 correction=clamp(half3(.16,.105,.065)/max(broadColor,half3(.025,.025,.025)),.45,2.2);
                 half wood=1-smoothstep(.15,.65,data.metallic);
-                data.albedo*=lerp(half3(1,1,1),correction,wood*.85);
+                data.albedo*=lerp(half3(1,1,1),correction,wood*.69);
+                data.smoothness *= lerp(.93,.73,wood);
+                data.occlusion *= lerp(1,.88 + .12*data.normalTS.z,wood);
+                #endif
             }
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitForwardPass.hlsl"
             ENDHLSL
@@ -80,6 +93,7 @@ Shader "PirateSlop/Ship Mast Lit"
         UsePass "Universal Render Pipeline/Lit/DepthOnly"
         UsePass "Universal Render Pipeline/Lit/DepthNormals"
         UsePass "Universal Render Pipeline/Lit/Meta"
+        UsePass "Universal Render Pipeline/Lit/MotionVectors"
     }
     Fallback "Hidden/Universal Render Pipeline/FallbackError"
 }

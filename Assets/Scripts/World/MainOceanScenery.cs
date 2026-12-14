@@ -60,6 +60,10 @@ namespace PirateSlop.World
                 if (group == null || visual.Contours == null || visual.Contours.Length == 0) continue;
                 var levels = group.GetLODs();
                 if (levels.Length == 0) continue;
+                group.fadeMode = LODFadeMode.CrossFade;
+                group.animateCrossFading = false;
+                for (int i = 0; i < levels.Length - 1; i++)
+                    levels[i].fadeTransitionWidth = i == 0 ? .085f : .14f;
                 levels[levels.Length - 1].screenRelativeTransitionHeight = 0f;
                 group.SetLODs(levels);
                 if (horizon != null) foreach (var level in levels) foreach (var renderer in level.renderers) horizon.UseNearFade(renderer);

@@ -37,11 +37,8 @@ namespace PirateSlop
         static PicturePreset preset;
         static PictureLook custom;
         static Volume volume, menuVolume;
-        static SplitToning toning;
-        static Bloom bloom;
-        static Vignette vignette;
-        static ColorAdjustments adjustments;
-        static ChannelMixer mixer;
+        static ColorAdjustments playerAdjustments;
+        static float? oceanExposure;
 
         static void Load()
         {
@@ -155,11 +152,11 @@ namespace PirateSlop
             volume.priority = 1000f;
             var profile = ScriptableObject.CreateInstance<VolumeProfile>();
             profile.hideFlags = HideFlags.DontSave;
-            adjustments = profile.Add<ColorAdjustments>();
-            mixer = profile.Add<ChannelMixer>();
-            toning = profile.Add<SplitToning>();
-            bloom = profile.Add<Bloom>();
-            vignette = profile.Add<Vignette>();
+            playerAdjustments = profile.Add<ColorAdjustments>();
+            profile.Add<ChannelMixer>();
+            profile.Add<SplitToning>();
+            profile.Add<Bloom>();
+            profile.Add<Vignette>();
             volume.sharedProfile = profile;
 
             var menuHost = new GameObject("MenuSettingsVolume") { layer = 30 };
@@ -177,6 +174,15 @@ namespace PirateSlop
             new[] { .95f, .05f, 0f, 0f, .433f, .567f, 0f, .475f, .525f }
         };
 
+        internal static void SetOceanExposure(float? exposure)
+        {
+            bool changedMap = oceanExposure.HasValue != exposure.HasValue;
+            oceanExposure = exposure;
+            if (changedMap) ApplyPost();
+            else if (exposure.HasValue && playerAdjustments != null && playerAdjustments.postExposure.overrideState)
+                playerAdjustments.postExposure.value = brightness + exposure.Value;
+        }
+
         static void ApplyPost()
         {
             Load();
@@ -187,20 +193,34 @@ namespace PirateSlop
             if (volume == null && !needed) return;
             EnsureVolume();
             volume.enabled = menuVolume.enabled = needed;
+            ConfigurePost(volume.sharedProfile, grade, expose, oceanExposure);
+            ConfigurePost(menuVolume.profile, grade, expose, null);
+        }
+
+        static void ConfigurePost(VolumeProfile profile, bool grade, bool expose, float? exposure)
+        {
+            profile.TryGet(out ColorAdjustments adjustments);
+            profile.TryGet(out ChannelMixer mixer);
+            profile.TryGet(out SplitToning toning);
+            profile.TryGet(out Bloom bloom);
+            profile.TryGet(out Vignette vignette);
             var look = Look;
+            bool ocean = exposure.HasValue && (preset == PicturePreset.SeaLight || preset == PicturePreset.Trailer);
             adjustments.active = grade || expose;
-            adjustments.postExposure.value = brightness;
+            adjustments.postExposure.value = brightness + exposure.GetValueOrDefault();
             adjustments.postExposure.overrideState = expose;
             adjustments.contrast.value = look.contrast;
             adjustments.saturation.value = look.saturation;
             adjustments.contrast.overrideState = adjustments.saturation.overrideState = grade;
             toning.active = grade && look.splitTone > 0;
             float tint = look.splitTone * .01f;
-            toning.shadows.Override(Color.Lerp(Color.gray, new Color(.43f, .49f, .56f), tint));
-            toning.highlights.Override(Color.Lerp(Color.gray, new Color(.59f, .53f, .44f), tint));
+            Color shadows = ocean ? new Color(.456f, .497f, .539f) : new Color(.43f, .49f, .56f);
+            Color highlights = ocean ? new Color(.55f, .519f, .469f) : new Color(.59f, .53f, .44f);
+            toning.shadows.Override(Color.Lerp(Color.gray, shadows, tint));
+            toning.highlights.Override(Color.Lerp(Color.gray, highlights, tint));
             bloom.active = vignette.active = grade;
             bloom.intensity.Override(look.bloom * .01f);
-            bloom.threshold.Override(1.15f);
+            bloom.threshold.Override(ocean ? 1.32f : 1.15f);
             bloom.downscale.Override(BloomDownscaleMode.Quarter);
             bloom.maxIterations.Override(4);
             bloom.highQualityFiltering.Override(false);

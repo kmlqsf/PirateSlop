@@ -111,7 +111,7 @@ namespace PirateSlop
             contacts.enabled = true;
         }
 
-        public void EmitImpact(Vector3 position, Vector3 waterVelocity, Vector3 relativeHullVelocity, Vector3 outward, float impact, float strength)
+        public void EmitImpact(Vector3 position, Vector3 waterVelocity, Vector3 relativeHullVelocity, Vector3 outward, float impact, float strength, float drive = 0f)
         {
             if (!Application.isPlaying || !isActiveAndEnabled || particles == null || !Finite(position) ||
                 !Finite(waterVelocity) || !Finite(relativeHullVelocity) || !Finite(outward) ||
@@ -149,17 +149,19 @@ namespace PirateSlop
             {
                 float size = Mathf.Lerp(.015f, .045f, Next());
                 if (Next() > .95f) size = Mathf.Lerp(.045f, .065f, Next());
-                var velocity = waterVelocity + relativeHullVelocity * .35f
-                    + normal * Mathf.Lerp(1f, 2.5f, impact)
-                    + Vector3.up * Mathf.Lerp(2f, 5f, impact) * Mathf.Lerp(.8f, 1.2f, Next())
-                    + side * ((Next() - .5f) * Mathf.Lerp(.7f, 2.2f, impact));
+                float fan = drive * (.4f + .6f * impact);
+                size *= 1f + fan * .76f;
+                var velocity = waterVelocity + relativeHullVelocity * (.35f - .18f * fan)
+                    + normal * (Mathf.Lerp(1f, 2.5f, impact) + 1.4f * fan)
+                    + Vector3.up * (Mathf.Lerp(2f, 5f, impact) + 1.65f * fan) * Mathf.Lerp(.8f, 1.2f, Next())
+                    + side * ((Next() - .5f) * (Mathf.Lerp(.7f, 2.2f, impact) + 3.2f * fan));
                 velocity.y = Mathf.Max(1.4f, velocity.y);
                 var emit = new ParticleSystem.EmitParams {
                     position = position + normal * .08f + side * ((Next() - .5f) * .65f) + Vector3.up * .025f,
                     velocity = Vector3.ClampMagnitude(velocity, 14f),
                     startLifetime = Mathf.Lerp(.45f, 1.2f, Next()),
                     startSize = size,
-                    startColor = new Color(.82f, .98f, 1f, Mathf.Lerp(.3f, .6f, Next()) * Mathf.Lerp(.65f, 1f, impact)),
+                    startColor = new Color(.82f, .98f, 1f, Mathf.Lerp(.3f, .6f, Next()) * Mathf.Lerp(.65f, 1f, impact) + .21f * fan),
                     randomSeed = randomState == 0 ? 1u : randomState
                 };
                 particles.Emit(emit, 1);

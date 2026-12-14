@@ -258,6 +258,7 @@ Ship V3 теперь единственный игровой корабль: Ses
 
 Ключевые слова: корабль, палуба, helm, штурвал.
 
+14.12.2026. Материалы Ship V3. ShipV3ImportSetup.ApplyMaterialFinishes обновляет дерево, канаты и металл без пересборки префаба. ShipMastLit.shader с _SHIP_TIMBER использует волокна и рельеф древесины для изменения блеска, без ключа сохраняет обработку мачты. Плетение и швы текущих парусов находятся в Sail.shader.
 2026-10-12: ShipController проверяет движение корпуса по всем твёрдым статическим и кинематическим препятствиям, включая кита и морские ивенты. BoxCast ограничивает весь путь, проверки проникновения и подшаги поворота предотвращают проход бортом; начальное перекрытие разрешается горизонтальным выталкиванием. Игроки, собственные детали корабля, лут и свободные физические предметы не блокируют мотор. Штатные ограничения карты, ручное выталкивание, якорь и столкновения кораблей сохранены. ProtocolVersion163. Без игрового прогона и сборки. Компиляция в Unity подтверждена; подключены новые методы, C# ошибок нет. Игровая проверка пользователем.
 Основной корабль игроков, ботов и разработческого спавна — Ship V3. Начальный спавн экипажа и возрождение используют SessionConfig.PlayerLocalSpawn, взятый из ShipV3Features.RespawnPoint. F2 прежде всего переносит на Ship V3 своей команды. Старые модель и префаб сохранены в проекте, но не появляются в игре.
 Корабль перемещается кинематически. Не переносить пассажира или предмет дважды вместе с кораблём; Rigidbody.GetPointVelocity не обязательно описывает это движение.
@@ -390,6 +391,8 @@ ShipBilgeWater создаёт отдельную поверхность без �
 - [Tools/ShipV3/FitBowHandrailJoints.py](<Tools/ShipV3/FitBowHandrailJoints.py>) — Инструмент Python.
 - [Tools/ShipV3/FitBoardingNetAttachments.py](<Tools/ShipV3/FitBoardingNetAttachments.py>) — Инструмент Python.
 - [Assets/Shaders/ShipMastLit.shader](<Assets/Shaders/ShipMastLit.shader>) — Шейдер.
+- [Assets/Scripts/Editor/ShipV3ImportSetup.cs](<Assets/Scripts/Editor/ShipV3ImportSetup.cs>) — Исходник C#: ShipV3ImportSetup.
+- [Assets/Shaders/Sail.shader](<Assets/Shaders/Sail.shader>) — Шейдер.
 - [Tools/ShipV3/ClipHullTrimToSkin.py](<Tools/ShipV3/ClipHullTrimToSkin.py>) — Инструмент Python.
 - [Assets/Scripts/ShipDestruction/ShipDestruction.Kraken.cs](<Assets/Scripts/ShipDestruction/ShipDestruction.Kraken.cs>) — Исходник C#: ShipDestruction, KrakenBlock.
 - [unity.md](<unity.md>) — Документация.
@@ -1382,7 +1385,7 @@ CoastalSandSetup.Apply создаёт в12каменных префабах от
 - [Assets/Scripts/World/MainOceanScenery.cs](<Assets/Scripts/World/MainOceanScenery.cs>) — Исходник C#: MainOceanScenery, Asset, Builder.
 - [Assets/Scripts/World/TradeWindSky.cs](<Assets/Scripts/World/TradeWindSky.cs>) — Исходник C#: TradeWindSky.
 - [Assets/Scripts/World/OffshoreLife.cs](<Assets/Scripts/World/OffshoreLife.cs>) — Исходник C#: OffshoreLife, Reef.
-- [Assets/Scripts/Editor/TradeWindBaker.cs](<Assets/Scripts/Editor/TradeWindBaker.cs>) — Исходник C#: TradeWindBaker.
+- [Assets/Scripts/Editor/TradeWindBaker.cs](<Assets/Scripts/Editor/TradeWindBaker.cs>) — Исходник C#: TradeWindBaker, Puff, CloudMesh.
 - [Assets/Scripts/Editor/HeadlandBaker.cs](<Assets/Scripts/Editor/HeadlandBaker.cs>) — Исходник C#: HeadlandBaker.
 - [Assets/Shaders/TradeWind.shader](<Assets/Shaders/TradeWind.shader>) — Шейдер.
 - [Assets/Resources/MainOcean/Cumulus.asset](<Assets/Resources/MainOcean/Cumulus.asset>) — Настройки или данные Unity.

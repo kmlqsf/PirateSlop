@@ -8,24 +8,51 @@ namespace PirateSlop.Editor
 {
     public static class TradeWindBaker
     {
-        const int W = 512, H = 256;
         const string Folder = "Assets/Resources/MainOcean/";
 
         [MenuItem("PirateSlop/World/Bake Trade Wind Banks")]
         public static void Bake()
         {
-            var pixels = new Color32[W * H * 16];
-            System.Threading.Tasks.Parallel.For(0, 16, n => Tile(n, pixels));
-            var map = new Texture2D(W*4, H*4, TextureFormat.RGBA32, true, true) { name = "Cumulus", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear };
+            const int size = 256;
+            var pixels = new Color32[size*size];
+            float Noise(float x, float y, float frequency, float seed)
+            {
+                float N(float u,float v) => Mathf.PerlinNoise(u*frequency+seed, v*frequency+53);
+                return Mathf.Lerp(Mathf.Lerp(N(x,y),N(x-1,y),x),Mathf.Lerp(N(x,y-1),N(x-1,y-1),x),y);
+            }
+            for (int y=0; y<size; y++)
+            for (int x=0; x<size; x++)
+            {
+                float u = (x+.5f)/size, v = (y+.5f)/size;
+                float red = Noise(u,v,8,7)*.63f + Noise(u,v,23,17)*.37f;
+                float green = Noise(v,u,9,38)*.65f + Noise(v,u,27,6)*.35f;
+                pixels[x+size*y] = new Color(red, green, Noise(u,v,44,55),1);
+            }
+            var map = new Texture2D(size, size, TextureFormat.RGBA32, true, true) { name = "Cumulus", wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Trilinear };
             map.SetPixels32(pixels);
-            map.Apply(true, false);
-            EditorUtility.CompressTexture(map, TextureFormat.DXT5, TextureCompressionQuality.Normal);
-            map.Apply(false, true);
+            map.Apply(true, true);
             var target = AssetDatabase.LoadAssetAtPath<Texture2D>(Folder + "Cumulus.asset");
             if (target == null) { target = map; AssetDatabase.CreateAsset(target, Folder + "Cumulus.asset"); }
             else { EditorUtility.CopySerialized(map, target); UnityEngine.Object.DestroyImmediate(map); }
             EditorUtility.SetDirty(target);
             AssetDatabase.SaveAssetIfDirty(target);
+            Mesh previous = null;
+            foreach (var asset in AssetDatabase.LoadAllAssetsAtPath(Folder + "Cumulus.asset"))
+                if (asset is Mesh volume && volume.name == "TradeWindVolumes") previous = volume;
+            var sky = Sky();
+            if (previous == null)
+            {
+                AssetDatabase.AddObjectToAsset(sky, target);
+                previous = sky;
+            }
+            else
+            {
+                EditorUtility.CopySerialized(sky, previous);
+                UnityEngine.Object.DestroyImmediate(sky);
+            }
+            EditorUtility.SetDirty(previous);
+            AssetDatabase.SaveAssetIfDirty(previous);
+            AssetDatabase.ImportAsset(Folder + "Cumulus.asset");
             var shader = Shader.Find("PirateSlop/TradeWind");
             if (shader == null) throw new InvalidOperationException("Missing cloud shader");
             var material = AssetDatabase.LoadAssetAtPath<Material>(Folder + "TradeWind.mat");
@@ -40,79 +67,160 @@ namespace PirateSlop.Editor
             AssetDatabase.SaveAssetIfDirty(material);
         }
 
-        static void Tile(int tile, Color32[] pixels)
+        struct Puff
         {
-            var random = new Random(13567 + tile*1171);
+            public Vector3 Center, Size;
+        }
+
+        sealed class CloudMesh
+        {
+            public readonly List<Vector3> Points = new List<Vector3>();
+            public readonly List<Vector3> Normals = new List<Vector3>();
+            public readonly List<Color32> Light = new List<Color32>();
+            public readonly List<int> Triangles = new List<int>();
+        }
+
+        static Mesh Sky()
+        {
+            var mesh = new CloudMesh();
+            var random = new Random(8143);
             float R(float min, float max) => min + (max-min) * (float)random.NextDouble();
-            float N(float u, float v) => Mathf.PerlinNoise(u+tile*41f, v+19.2f)-.5f;
-            float F(float x, float y) => N(x,y) + .43f*N(2.1f*x+5,2.1f*y) + .22f*N(4.2f*x,4.2f*y+11) + .12f*N(8.7f*x,8.7f*y);
-            var puffs = new List<Vector4>();
-            var relief = new float[W * H];
-            float center = R(-.39f, .34f);
-            float size = R(.135f,.285f);
-            float height = R(.52f,1.07f);
-            for (int j = 0; j < 11; j++)
+            void Bank(float bearing, float distance, float altitude, float width, float height, float cell)
             {
-                float x = (j-5)*.148f + R(-.035f,.035f);
-                if (Mathf.Abs(center-x) > .47f && R(0,1)<.34f) continue;
-                float r = Mathf.Min(.87f-Mathf.Abs(x), .095f + size * Mathf.Exp(-8f*(x-center)*(x-center)) * R(.56f,1));
-                float y = .145f + r*height + R(-.028f,.05f);
-                puffs.Add(new Vector4(x, y, R(-.08f,.1f), r));
-                for (int k = 0; k < 6; k++)
+                var heading = Quaternion.Euler(0, bearing, 0);
+                var center = heading * new Vector3(0, altitude, distance);
+                var rotation = Quaternion.Euler(0, bearing + R(-32,32), 0);
+                Sculpt(mesh, random.Next(), center, rotation, width * .5f, height, cell);
+            }
+            for (int i = 0; i < 17; i++)
+            {
+                float width = R(3400, 9800);
+                Bank(i * 360f / 17 + R(-9,9), R(16300,22100), R(190,1230), width, R(.31f,.68f), .085f);
+            }
+            float[] bearings = { 12, 72, 108, 166, 230, 268, 322 };
+            for (int i = 0; i < bearings.Length; i++)
+            {
+                float angle = bearings[i];
+                bool tall = i == 0 || i == 3 || i == 5;
+                float width = tall ? R(6100,8300) : R(3400,5700);
+                Bank(angle, R(8100,10900), R(820,1850), width, tall ? R(.97f,1.22f) : R(.48f,.86f), .048f);
+                Bank(angle + R(11,26), R(6600,9700), R(590,1620), R(1500,3300), R(.32f,.59f), .063f);
+            }
+            for (int i = 0; i < 6; i++)
+                Bank(i * 60 + R(-28,28), R(2600,5500), R(2450,3720), R(1950,4800), R(.42f,.83f), .052f);
+            Bank(205, 920, 4280, 3900, .51f, .052f);
+            var result = new Mesh { name = "TradeWindVolumes", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
+            result.SetVertices(mesh.Points);
+            result.SetNormals(mesh.Normals);
+            result.SetColors(mesh.Light);
+            result.SetTriangles(mesh.Triangles, 0);
+            result.UploadMeshData(false);
+            return result;
+        }
+
+        static void Sculpt(CloudMesh output, int seed, Vector3 center, Quaternion rotation, float size, float height, float step)
+        {
+            var random = new Random(seed);
+            float R(float min, float max) => min + (max-min) * (float)random.NextDouble();
+            float peak = R(-.46f, .46f), phase = R(0,1);
+            var puffs = new List<Puff>();
+            void PuffAt(Vector3 p, Vector3 radius) => puffs.Add(new Puff { Center = p, Size = radius });
+            for (int i = -4; i <= 4; i++)
+            {
+                float x = i * .193f + R(-.045f,.045f);
+                float rise = Mathf.Exp(-7f * (peak-x) * (peak-x));
+                float r = R(.13f,.209f) + .136f * rise;
+                float y = .095f + .048f * rise + R(-.048f,.045f);
+                var basePoint = new Vector3(x,y,R(-.14f,.14f));
+                PuffAt(basePoint, new Vector3(r*1.1f, r*.73f, r*1.09f));
+                var crown = basePoint + new Vector3(R(-.07f,.07f), (.09f + rise*.39f)*R(.7f,1.1f), R(-.07f,.07f));
+                PuffAt(crown, new Vector3(r*.94f, r*1.17f, r));
+                for (int j = 0; j < 7; j++)
                 {
-                    float angle = R(-.72f,3.8f);
-                    float child = r*R(.25f,.53f);
-                    float dx = Mathf.Cos(angle)*r*.82f, dy = Mathf.Sin(angle)*r*.82f;
-                    puffs.Add(new Vector4(x+dx, y+dy, R(-.03f,.64f)*r,child));
+                    float angle = j*2.4f + phase*5;
+                    float t = R(0,1);
+                    var pos = Vector3.Lerp(basePoint,crown,t) + new Vector3(Mathf.Cos(angle), R(-.1f,.77f), Mathf.Sin(angle))*r*.88f;
+                    PuffAt(pos,Vector3.one * (r*R(.31f,.71f)));
                 }
             }
-            for (int y = 0; y < H; y++)
-            for (int x = 0; x < W; x++)
+            var origin = new Vector3(-1.45f,-.48f,-.98f);
+            int nx = Mathf.CeilToInt(2.9f/step)+1, ny = Mathf.CeilToInt(1.94f/step)+1, nz = Mathf.CeilToInt(1.96f/step)+1;
+            int plane = nx*ny;
+            var field = new float[plane*nz];
+            var ids = new int[field.Length];
+            Array.Fill(field,-1f);
+            foreach (var puff in puffs)
             {
-                float u = (x+.5f)/W, v = (y+.5f)/H;
-                float px = u*2-1, py = v;
-                float dist = F(px*6,py*6);
-                float sx = px + .064f*F(px*7+6,py*7+4);
-                float sy = py + .071f*dist;
-                float body = -1, light = 0;
-                foreach (var p in puffs)
+                var c = (puff.Center-origin)/step;
+                var e = (puff.Size+Vector3.one*.13f)/step;
+                var inv = new Vector3(step/puff.Size.x,step/puff.Size.y,step/puff.Size.z);
+                float scale = Mathf.Min(puff.Size.x,puff.Size.y,puff.Size.z);
+                for (int z = Mathf.Max(0,(int)(c.z-e.z)); z <= c.z+e.z && z < nz; z++)
+                for (int y = Mathf.Max(0,(int)(c.y-e.y)); y <= c.y+e.y && y < ny; y++)
+                for (int x = Mathf.Max(0,(int)(c.x-e.x)); x <= c.x+e.x && x < nx; x++)
                 {
-                    float dy = sy-p.y, dx = sx-p.x;
-                    float q = p.w*p.w-dx*dx-dy*dy;
-                    if (q < -.04f*p.w) continue;
-                    float depth = Mathf.Sqrt(Mathf.Max(0,q));
-                    float surface = depth+p.z - Mathf.Max(0,-q)*12;
-                    float value = .4f + .35f*(dy-.35f*dx)/p.w + .15f*depth/p.w;
-                    float f = Mathf.Clamp01(.5f+(surface-body)*12f);
-                    light = Mathf.Lerp(light, value, f);
-                    body = Mathf.Lerp(body, surface, f) + .032f*f*(1-f);
+                    int k = z*plane+y*nx+x;
+                    float d = (1-Vector3.Scale(new Vector3(x,y,z)-c,inv).magnitude)*scale;
+                    float blend = Mathf.Max(0,.049f-Mathf.Abs(field[k]-d));
+                    field[k] = Mathf.Max(field[k],d) + blend*blend/.196f;
                 }
-                relief[x + y*W] = Mathf.Max(0,body);
-                float edge = Mathf.Min(.956f-Mathf.Abs(px), Mathf.Min(.958f-v, sy-.105f));
-                float alpha = Mathf.SmoothStep(0f,1f,Mathf.InverseLerp(.002f,.077f,Mathf.Min(body,edge)));
-                float cap = Mathf.SmoothStep(0f,1f,Mathf.InverseLerp(.10f,.58f,sy));
-                pixels[(tile % 4)*W+x+((tile/4)*H+y)*W*4] =
-                    new Color(Mathf.Clamp01(light*.88f + cap*.29f + dist*.18f), cap, 0, alpha);
             }
-            for (int y = 1; y < H-1; y++)
-            for (int x = 1; x < W-1; x++)
+            float noiseSeed = R(0,150);
+            for (int z = 1; z < nz-1; z++)
+            for (int y = 1; y < ny-1; y++)
+            for (int x = 1; x < nx-1; x++)
             {
-                int index = (tile % 4)*W+x+((tile/4)*H+y)*W*4;
-                if (pixels[index].a == 0) continue;
-                Color sample = pixels[index];
-                int k = x + y*W;
-                float z = relief[k];
-                float slope = (relief[k-W]-relief[k+W]+.48f*(relief[k+1]-relief[k-1]))*52f;
-                float occlusion = 0;
-                for (int step = 5; step <= 80 && y+step < H && x >= step/2; step *= 2)
+                int k = x+y*nx+z*plane;
+                if (Mathf.Abs(field[k]) > .12f) continue;
+                float u = x*step, v = y*step, w = z*step;
+                float low = Mathf.PerlinNoise(noiseSeed+u*5+w*2,v*5-w*3);
+                float fine = Mathf.PerlinNoise(w*10-v*6,u*10+v*5+noiseSeed);
+                field[k] += .084f*(low-.5f)+.034f*(fine-.5f);
+            }
+            int[] corners = {0,1,nx,nx+1,plane,plane+1,plane+nx,plane+nx+1};
+            int[] starts = {0,2,4,6,0,1,4,5,0,1,2,3};
+            int[] ends = {1,3,5,7,2,3,6,7,4,5,6,7};
+            Vector3 Corner(int n) => new Vector3(n&1, (n>>1)&1, n>>2);
+            void Quad(int k, int u, int v)
+            {
+                int a = ids[k], b = ids[k-u], c = ids[k-u-v], d = ids[k-v];
+                if (field[k]<0) (b,d) = (d,b);
+                output.Triangles.Add(a); output.Triangles.Add(b); output.Triangles.Add(c);
+                output.Triangles.Add(a); output.Triangles.Add(c); output.Triangles.Add(d);
+            }
+            for (int z = 0; z < nz-1; z++)
+            for (int y = 0; y < ny-1; y++)
+            for (int x = 0; x < nx-1; x++)
+            {
+                int k = x+y*nx+z*plane;
+                int mask = 0;
+                for (int i = 0; i < 8; i++) if (field[k+corners[i]]>=0) mask |= 1<<i;
+                if (mask==0 || mask==255) continue;
+                Vector3 sum = Vector3.zero, normal = Vector3.zero;
+                int n = 0;
+                for (int i = 0; i < 12; i++)
                 {
-                    float blocker = relief[k+step*W-step/2] - z;
-                    occlusion = Mathf.Max(occlusion, Mathf.Clamp01(blocker*H/step-.19f));
+                    int a = starts[i], b = ends[i];
+                    float fa = field[k+corners[a]], fb = field[k+corners[b]];
+                    normal[i/4] += fa-fb;
+                    if ((fa<0)==(fb<0)) continue;
+                    sum += Vector3.Lerp(Corner(a),Corner(b),fa/(fa-fb));
+                    n++;
                 }
-                float rim = (1-Mathf.SmoothStep(0,1,z*6f))*(1-occlusion);
-                sample.r = Mathf.Clamp01(sample.r*.84f + .12f + Mathf.Clamp(slope,-1,1)*.14f - .32f*occlusion);
-                sample.b = rim;
-                pixels[index] = sample;
+                var local = origin + (new Vector3(x,y,z) + sum/n)*step;
+                float cap = Mathf.InverseLerp(-.09f,.93f,local.y);
+                float shadow = 0;
+                for (int j = 2; j <= 10 && y+j < ny; j+=2)
+                    shadow += Mathf.Clamp01(field[k+j*nx]*11f+.34f)*.2f;
+                local.y *= height;
+                normal.y /= height;
+                ids[k] = output.Points.Count;
+                output.Points.Add(center + rotation*local*size);
+                output.Normals.Add(rotation*normal.normalized);
+                output.Light.Add(new Color(cap,1-shadow,phase,Mathf.Clamp01(size/5000)));
+                if (y>0 && z>0 && (field[k]<0)!=(field[k+1]<0)) Quad(k,nx,plane);
+                if (x>0 && z>0 && (field[k]<0)!=(field[k+nx]<0)) Quad(k,plane,1);
+                if (x>0 && y>0 && (field[k]<0)!=(field[k+plane]<0)) Quad(k,1,nx);
             }
         }
     }

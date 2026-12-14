@@ -219,7 +219,9 @@ Shader "PirateSlop/CoastalTripoRock"
             half streak = _StreakStrength * darkness * vertical * aboveWater * saturate((input.weathering.y - .65) * 5);
             albedo = lerp(albedo, albedo * _MossColor.rgb, moss);
             albedo *= 1 - wet * _WetDarkening - streak;
-            half drySmoothness = 1 - roughness;
+            half detailFade = _HorizonNearFade * smoothstep(85, 390, length(input.positionWS - GetCameraPositionWS()));
+            normalWS = normalize(lerp(normalWS, input.normalWS, detailFade * .7));
+            half drySmoothness = (1 - roughness) * (1 - .34 * detailFade);
 
             SurfaceData surface = (SurfaceData)0;
             surface.albedo = albedo;
@@ -255,7 +257,7 @@ Shader "PirateSlop/CoastalTripoRock"
             {
                 float distance = length(input.positionWS - GetCameraPositionWS());
                 half3 tint = lerp(_WorldHorizonStone.rgb, _WorldHorizonHaze.rgb, 1 - exp(-distance / 2880));
-                outColor.rgb = lerp(outColor.rgb, tint, lerp(smoothstep(165, 950, distance), smoothstep(555, 950, distance), .61));
+                outColor.rgb = lerp(outColor.rgb, tint, lerp(smoothstep(165, 905, distance), smoothstep(500, 905, distance), .61));
             }
             outColor.rgb = MixFog(outColor.rgb, data.fogCoord);
             #if defined(_WRITE_RENDERING_LAYERS)

@@ -75,7 +75,8 @@ half SoftShadows(float2 screenUV, float3 positionWS, half3 viewDir, half depth)
 {
 #ifdef MAIN_LIGHT_CALCULATE_SHADOWS
     float2 jitterUV = screenUV * _DitherPattern_TexelSize.xy;
-    half shadowBase = MainLightRealtimeShadow(TransformWorldToShadowCoord(positionWS)) * length(SampleMainLightCookie(positionWS));
+    const half unoccluded = 1.73205;
+    half shadowBase = MainLightRealtimeShadow(TransformWorldToShadowCoord(positionWS)) * unoccluded;
 	half shadowAttenuation = shadowBase;
 
 #ifdef SHADOW_VOLUME
@@ -93,7 +94,7 @@ half SoftShadows(float2 screenUV, float3 positionWS, half3 viewDir, half depth)
 	    float3 lightJitter = positionWS + (lightOffset * (i + (_MaxDepth * loopDiv * 0.5) + jitterTexture.y));
 	    half3 spread = jitterTexture.xzy * distance(lightJitter, positionWS) * 0.1;
 	    lightJitter += spread;
-	    half shadow = SAMPLE_TEXTURE2D_SHADOW(_MainLightShadowmapTexture, sampler_MainLightShadowmapTexture, TransformWorldToShadowCoord(lightJitter)) * length(SampleMainLightCookie(lightJitter));
+	    half shadow = SAMPLE_TEXTURE2D_SHADOW(_MainLightShadowmapTexture, sampler_MainLightShadowmapTexture, TransformWorldToShadowCoord(lightJitter)) * unoccluded;
 	    float dist = distance(positionWS, lightJitter);
 	    shadow = dist > depth ? 1 : shadow;
 	    shadowAttenuation += shadow;
@@ -104,7 +105,7 @@ half SoftShadows(float2 screenUV, float3 positionWS, half3 viewDir, half depth)
     //half fade = GetShadowFade(positionWS);
     half fade = GetMainLightShadowFade(positionWS);
 
-    return lerp(shadowAttenuation, length(SampleMainLightCookie(positionWS)), fade);
+    return lerp(shadowAttenuation, unoccluded, fade);
 #else
     return 1;
 #endif

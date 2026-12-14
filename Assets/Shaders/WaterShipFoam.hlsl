@@ -5,13 +5,13 @@ int _WaterShipCount;
 TEXTURE2D(_WaterShipFoamAtlas);
 SAMPLER(sampler_WaterShipFoamAtlas);
 float4 _WaterShipFoamMapping;
-float2 WaterShipFoamMask(float3 positionWS)
+float3 WaterShipFoamMask(float3 positionWS)
 {
     if (_WaterShipCount <= 0) return 0;
     float2 uv = (positionWS.xz - _WaterShipFoamMapping.xy) * _WaterShipFoamMapping.zw;
     float2 edge = min(uv, 1 - uv);
     float fade = saturate(min(edge.x, edge.y) * 64);
-    float2 foam = SAMPLE_TEXTURE2D(_WaterShipFoamAtlas, sampler_WaterShipFoamAtlas, uv).rg * fade;
+    float3 foam = SAMPLE_TEXTURE2D(_WaterShipFoamAtlas, sampler_WaterShipFoamAtlas, uv).rga * fade;
     return saturate(foam);
 }
 

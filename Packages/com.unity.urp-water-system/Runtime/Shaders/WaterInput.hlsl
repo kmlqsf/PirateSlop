@@ -109,6 +109,7 @@ struct WaterInputData
     float2 reflectionUV;
     float4 refractionUV;
     float4 detailUV;
+    half detailBlend;
     float4 shadowCoord;
     half4 waterBufferA;
     half4 waterBufferB;

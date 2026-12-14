@@ -100,7 +100,8 @@ Shader "PirateSlop/Sail"
             #pragma fragment Frag
             #pragma multi_compile_fog
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
-            #pragma multi_compile_fragment _ _SHADOWS_SOFT
+            #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
+            #pragma multi_compile_fragment _ _LIGHT_COOKIES
 
             struct Attributes
             {
@@ -259,7 +260,7 @@ Shader "PirateSlop/Sail"
 
                 clothColor = lerp(clothColor, fiberColor, smoothstep(.015, .48, damage) * .8);
 
-                Light mainLight = GetMainLight(TransformWorldToShadowCoord(input.worldPos));
+                Light mainLight = GetMainLight(TransformWorldToShadowCoord(input.worldPos), input.worldPos, half4(1,1,1,1));
                 half NdotL = saturate(dot(normal, mainLight.direction));
                 half3 diffuse = mainLight.color * (NdotL * mainLight.shadowAttenuation);
                 half3 ambient = SampleSH(normal) * 1.2;
@@ -276,16 +277,33 @@ Shader "PirateSlop/Sail"
                     float2 uv = saturate(normUV);
                     float2 pixel = max(fwidth(uv), .00001);
                     float2 edge = min(uv, 1 - uv);
-                    half hem = 1 - smoothstep(.009, .013 + max(pixel.x, pixel.y), min(edge.x, edge.y));
-                    float panel = abs(frac(uv.x * 9 + .5) - .5);
-                    half seam = (1 - smoothstep(.014, .023 + pixel.x * 6, panel)) * saturate(1 - pixel.x * 60);
+                    float border = min(edge.x, edge.y);
+                    float pixelSize = max(pixel.x, pixel.y);
+                    half hem = (1 - smoothstep(.007,.013 + pixelSize,border)) * saturate(1 - pixelSize*27);
+                    float across = uv.x * 9;
+                    float panel = frac(across + .5) - .5;
+                    half resolved = 1 - smoothstep(.006,.033,pixel.x);
+                    half seam = (1 - smoothstep(.008,.025 + pixel.x*6,abs(panel))) * resolved;
+                    half lip = (1 - smoothstep(.009,.031 + pixel.x*4,abs(panel-.034))) * resolved;
+                    half belly = smoothstep(.015,.42,abs(panel)) * resolved;
                     half fullness = 16 * uv.x * (1 - uv.x) * uv.y * (1 - uv.y);
-                    half3 canvas = clothColor * half3(.98, .904, .746);
-                    canvas *= (.86 + .14 * fullness) * (1 - .21 * hem - .17 * seam);
-                    half lightWrap = .27 + .20 * abs(dot(normal, mainLight.direction));
-                    half3 transmitted = mainLight.color * lightWrap * lerp(.69, 1, mainLight.shadowAttenuation);
-                    half3 illumination = ambient * .74 + transmitted;
-                    half3 cloth = canvas * (illumination / (1 + illumination * .46)) + _HighlightColor.rgb * 1.5;
+                    float2 threads = float2(396, 306);
+                    float2 visible = 1 - smoothstep(.15,.48,pixel*threads);
+                    float2 fiber = abs(frac(uv*threads)-.5) - .25;
+                    half weave = dot(fiber,visible) * .096;
+                    half stitch = (1-smoothstep(.1,.26,abs(frac(uv.y*96)-.5))) * (1-smoothstep(.002,.005,pixel.y));
+                    half3 baseTint = _BaseColor.rgb * _FabricTint.rgb;
+                    half dye = smoothstep(.035,.23,Max3(baseTint.r,baseTint.g,baseTint.b)-Min3(baseTint.r,baseTint.g,baseTint.b));
+                    half3 canvas = clothColor * lerp(half3(.984,.942,.843),half3(1,1,1),dye);
+                    canvas *= (.874 + .105*fullness + .04*belly + weave) * (1 - .22*hem - .18*seam + lip*(.052 + .086*stitch));
+                    half incidence = dot(normal,mainLight.direction);
+                    half front = .174 + .37*saturate(incidence);
+                    half through = (.105 + .175*saturate(-incidence)) * (1 - .41*hem - .32*seam);
+                    half3 transmitted = mainLight.color * (front + through * half3(1,.942,.837)) * lerp(.55,1,mainLight.shadowAttenuation);
+                    half3 illumination = ambient*.82 + transmitted;
+                    illumination = illumination / (1 + illumination*.48);
+                    half neutralLight = dot(illumination,half3(.2126,.7152,.0722));
+                    half3 cloth = canvas * lerp(illumination,neutralLight.xxx,dye*.82) + _HighlightColor.rgb*1.5;
                     shaded = lerp(cloth, shaded, preservedCoverage * _PreserveDecalColor);
                 }
                 return half4(MixFog(shaded, input.fog), 1.0);

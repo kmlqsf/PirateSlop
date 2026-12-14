@@ -23,6 +23,7 @@ struct WaveStruct
 {
 	float3 position;
 	float3 normal;
+	float3 compression;
 	float foam;
 };
 
@@ -67,6 +68,7 @@ WaveStruct GerstnerWave(float2 pos, float waveCountMulti, float amplitude, float
 	////////////////////////////////assign to output///////////////////////////////
 	waveOut.position = wave * saturate(amplitude * 10000);
 	waveOut.normal = (n.xzy * waveCountMulti);
+    waveOut.compression = (qi * wa * sinCalc) * windDir.xxy * windDir.xyy;
 	half b = dot(n.xy * 2, -windDir);
 	waveOut.foam = saturate(a + b) * saturate(_BoatAttack_WaveControls.x);
 
@@ -113,10 +115,12 @@ inline void SampleWaves(float3 position, half opacity, out WaveStruct waveOut)
 
 		waveOut.position += wave.position; // add the position
 		waveOut.normal += wave.normal; // add the normal
+        waveOut.compression += wave.compression;
 		waveOut.foam += wave.foam;
 	}
 	waveOut.position *= opacity;// opacityMask;
 	waveOut.normal *= float3(opacity, 1, opacity);
+    waveOut.compression *= opacity;
 	waveOut.foam *= waveCountMulti * opacity;
 }
 

@@ -14,6 +14,7 @@ Shader "Hidden/PirateSlop/ShipFoamAtlas"
             #pragma target 3.5
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             float4 _AtlasWorld;
+            float _OpenSea;
             struct Attributes { float3 positionOS : POSITION; float2 uv : TEXCOORD0; float4 age : TEXCOORD1; };
             struct Varyings { float4 positionCS : SV_POSITION; float2 uv : TEXCOORD0; float4 age : TEXCOORD1; float2 world : TEXCOORD2; };
             Varyings Vert(Attributes input)
@@ -38,6 +39,14 @@ Shader "Hidden/PirateSlop/ShipFoamAtlas"
             }
             half4 Frag(Varyings input) : SV_Target
             {
+                if (input.age.w > 4.5)
+                {
+                    float wash = Noise(input.world * .59 + _AtlasWorld.w * float2(.14,-.17));
+                    float edge = smoothstep(0,.24,input.uv.x) * (1 - smoothstep(.29,.99,input.uv.x + .26*(wash-.5)));
+                    float fade = smoothstep(0,.075,input.uv.y) * (1 - smoothstep(.91,1,input.uv.y));
+                    float froth = edge * fade * input.age.z * (.63 + wash);
+                    return half4(froth,0,0,froth);
+                }
                 if (input.age.w > 3.5)
                 {
                     float age = saturate(input.age.x);
@@ -55,7 +64,9 @@ Shader "Hidden/PirateSlop/ShipFoamAtlas"
                     float width = 1.5 + max(0, s) * .03;
                     float cross = (abs(input.uv.x) - shoulder) / width;
                     float crest = exp(-cross * cross) * smoothstep(-.6, .4, s) * (1 - smoothstep(7, 10, s));
-                    return half4(crest * input.age.z * .65, 0, crest * input.age.x, 0);
+                    float comb = Noise(input.world*.48 + _AtlasWorld.w*float2(.21,-.13));
+                    float bow = crest * input.age.z;
+                    return half4(bow * lerp(.65,.41 + .51*comb,_OpenSea), 0, crest * input.age.x, bow * _OpenSea);
                 }
                 if (input.age.w > .5 && input.age.w < 1.5) return half4(0, 1, 0, 0);
                 float age = saturate(input.age.x);
@@ -66,8 +77,14 @@ Shader "Hidden/PirateSlop/ShipFoamAtlas"
                 float erosion = lerp(.6, 1, noise) * (1 - age * .2);
                 float fade = smoothstep(0, .07, age + .025) * (1 - smoothstep(.45, 1, age));
                 float foam = saturate(shape * erosion * fade * input.age.z);
-                if (input.age.w > 1.5) foam *= smoothstep(.38, .66, Noise(input.world * .30 + float2(_AtlasWorld.w * .035, -_AtlasWorld.w * .025)));
-                return half4(foam, 0, 0, 0);
+                float churn = 0;
+                if (input.age.w > 1.5)
+                {
+                    float broken = smoothstep(.38, .66, Noise(input.world * .30 + float2(_AtlasWorld.w * .035, -_AtlasWorld.w * .025)));
+                    churn = foam * _OpenSea;
+                    foam *= lerp(broken, .32 + .68 * broken, _OpenSea * (1-age));
+                }
+                return half4(foam, 0, 0, churn);
             }
             ENDHLSL
         }

@@ -185,7 +185,7 @@
 | [Assets/Scripts/Editor/ShipV3FixtureOptimization.cs](<../../Assets/Scripts/Editor/ShipV3FixtureOptimization.cs>) | Исходник C#: ShipV3FixtureOptimization; Производительность и тест нагрузки без AI |
 | [Assets/Scripts/Editor/ShipV3GameplayRepair.cs](<../../Assets/Scripts/Editor/ShipV3GameplayRepair.cs>) | Исходник C#: ShipV3GameplayRepair; Движение корабля и палуба, Тестовая карта и водоворот |
 | [Assets/Scripts/Editor/ShipV3HoldSupportsSetup.cs](<../../Assets/Scripts/Editor/ShipV3HoldSupportsSetup.cs>) | Исходник C#: ShipV3HoldSupportsSetup; Движение корабля и палуба |
-| [Assets/Scripts/Editor/ShipV3ImportSetup.cs](<../../Assets/Scripts/Editor/ShipV3ImportSetup.cs>) | Исходник C#: ShipV3ImportSetup; Модели и Blender, Производительность и тест нагрузки без AI |
+| [Assets/Scripts/Editor/ShipV3ImportSetup.cs](<../../Assets/Scripts/Editor/ShipV3ImportSetup.cs>) | Исходник C#: ShipV3ImportSetup; Движение корабля и палуба, Модели и Blender, Производительность и тест нагрузки без AI |
 | [Assets/Scripts/Editor/ShipV3InteractionAudioSetup.cs](<../../Assets/Scripts/Editor/ShipV3InteractionAudioSetup.cs>) | Исходник C#: ShipV3InteractionAudioSetup; Движение корабля и палуба, Звуки и голос |
 | [Assets/Scripts/Editor/ShipV3PerformanceSetup.cs](<../../Assets/Scripts/Editor/ShipV3PerformanceSetup.cs>) | Исходник C#: ShipV3PerformanceSetup; Движение корабля и палуба |
 | [Assets/Scripts/Editor/ShipV3SailFootSetup.cs](<../../Assets/Scripts/Editor/ShipV3SailFootSetup.cs>) | Исходник C#: ShipV3SailFootSetup; Паруса и канаты |
@@ -211,7 +211,7 @@
 | [Assets/Scripts/Editor/SupplyCompositionSetup.cs](<../../Assets/Scripts/Editor/SupplyCompositionSetup.cs>) | Исходник C#: SupplyCompositionSetup |
 | [Assets/Scripts/Editor/SwimmingSetup.cs](<../../Assets/Scripts/Editor/SwimmingSetup.cs>) | Исходник C#: SwimmingSetup |
 | [Assets/Scripts/Editor/TestSkySetup.cs](<../../Assets/Scripts/Editor/TestSkySetup.cs>) | Исходник C#: TestSkySetup; Шторм, зона, дождь и объёмный туман, Тестовая карта и водоворот |
-| [Assets/Scripts/Editor/TradeWindBaker.cs](<../../Assets/Scripts/Editor/TradeWindBaker.cs>) | Исходник C#: TradeWindBaker; Мир, острова и океан |
+| [Assets/Scripts/Editor/TradeWindBaker.cs](<../../Assets/Scripts/Editor/TradeWindBaker.cs>) | Исходник C#: TradeWindBaker, Puff, CloudMesh; Мир, острова и океан |
 | [Assets/Scripts/Editor/UpperDestructionAssetSetup.Assemblies.cs](<../../Assets/Scripts/Editor/UpperDestructionAssetSetup.Assemblies.cs>) | Исходник C#: UpperDestructionAssetSetup; Экспериментальные верхние разрушения корабля |
 | [Assets/Scripts/Editor/UpperDestructionAssetSetup.Geometry.cs](<../../Assets/Scripts/Editor/UpperDestructionAssetSetup.Geometry.cs>) | Исходник C#: UpperDestructionAssetSetup; Экспериментальные верхние разрушения корабля, Экспериментальные верхние разрушения корабля |
 | [Assets/Scripts/Editor/UpperDestructionAssetSetup.Objects.cs](<../../Assets/Scripts/Editor/UpperDestructionAssetSetup.Objects.cs>) | Исходник C#: UpperDestructionAssetSetup; Экспериментальные верхние разрушения корабля |
