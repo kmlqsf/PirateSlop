@@ -31,5 +31,6 @@
 | [Assets/Shaders/ShipWaterInterior.hlsl](<../../Assets/Shaders/ShipWaterInterior.hlsl>) | Код шейдера; Движение корабля и палуба, Мир, острова и океан, Шторм, зона, дождь и объёмный туман, Тестовая карта и водоворот |
 | [Assets/Shaders/SlotReelIcon.shader](<../../Assets/Shaders/SlotReelIcon.shader>) | Шейдер; Корабельная слот-машина |
 | [Assets/Shaders/StormWall.shader](<../../Assets/Shaders/StormWall.shader>) | Шейдер |
+| [Assets/Shaders/TradeWind.shader](<../../Assets/Shaders/TradeWind.shader>) | Шейдер; Мир, острова и океан |
 | [Assets/Shaders/UnderwaterParticles.shader](<../../Assets/Shaders/UnderwaterParticles.shader>) | Шейдер; Мир, острова и океан |
 | [Assets/Shaders/WaterShipFoam.hlsl](<../../Assets/Shaders/WaterShipFoam.hlsl>) | Код шейдера; Мир, острова и океан, Тестовая карта и водоворот |

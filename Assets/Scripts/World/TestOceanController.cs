@@ -6,6 +6,7 @@ namespace PirateSlop.World
     [DefaultExecutionOrder(-95)]
     public sealed class TestOceanController : MonoBehaviour
     {
+        static readonly int SeaLook = Shader.PropertyToID("_PirateSeaLook");
         OceanSurface surface;
         OceanHeightSource previousSource;
         Material previousMaterial;
@@ -43,6 +44,9 @@ namespace PirateSlop.World
             var sky = TestSkyDayNight.Active;
             float night = sky != null ? Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.7f, 1f, sky.CurrentBlend)) : 0f;
             ApplySeaLighting(ocean.Water, night);
+            float cover = sky != null ? sky.Overcast : 0f;
+            float flash = sky != null ? sky.Flash : 0f;
+            Shader.SetGlobalVector(SeaLook, new Vector4(1f, cover, flash, 0f));
             var camera = Camera.main;
             if (camera == null) return;
             var data = camera.GetUniversalAdditionalCameraData();
@@ -63,6 +67,7 @@ namespace PirateSlop.World
         void OnDisable()
         {
             if (surface == null || surface.HeightSource != ocean) return;
+            Shader.SetGlobalVector(SeaLook, Vector4.zero);
             surface.HeightSource = previousSource;
             surface.WhirlpoolCenter = previousWhirlpoolCenter;
             surface.WhirlpoolRadius = previousWhirlpoolRadius;

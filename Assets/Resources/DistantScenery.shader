@@ -41,7 +41,7 @@ Shader "PirateSlop/DistantScenery"
         {
             UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
             float distance = Visibility(input);
-            return half4(lerp(_Stone.rgb, _Haze.rgb, 1 - exp(-distance / 3400)), 1);
+            return half4(lerp(_Stone.rgb, _Haze.rgb, 1 - exp(-distance / 2880)), 1);
         }
         half4 depth(V input):SV_Target { UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input); Visibility(input); return input.positionCS.z; }
         half4 normals(V input):SV_Target

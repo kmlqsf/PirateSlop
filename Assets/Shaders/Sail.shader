@@ -271,6 +271,23 @@ Shader "PirateSlop/Sail"
                 half preserveColor = max(_PreserveFabricColor, preservedCoverage * _PreserveDecalColor);
                 half preservedBrightness = lerp(fabricBrightness, decalBrightness, preservedCoverage * _PreserveDecalColor);
                 half3 shaded = lerp(clothColor * lighting, clothColor * preservedBrightness, preserveColor) + _HighlightColor.rgb * 1.5;
+                if (_PreserveFabricColor > .5)
+                {
+                    float2 uv = saturate(normUV);
+                    float2 pixel = max(fwidth(uv), .00001);
+                    float2 edge = min(uv, 1 - uv);
+                    half hem = 1 - smoothstep(.009, .013 + max(pixel.x, pixel.y), min(edge.x, edge.y));
+                    float panel = abs(frac(uv.x * 9 + .5) - .5);
+                    half seam = (1 - smoothstep(.014, .023 + pixel.x * 6, panel)) * saturate(1 - pixel.x * 60);
+                    half fullness = 16 * uv.x * (1 - uv.x) * uv.y * (1 - uv.y);
+                    half3 canvas = clothColor * half3(.98, .904, .746);
+                    canvas *= (.86 + .14 * fullness) * (1 - .21 * hem - .17 * seam);
+                    half lightWrap = .27 + .20 * abs(dot(normal, mainLight.direction));
+                    half3 transmitted = mainLight.color * lightWrap * lerp(.69, 1, mainLight.shadowAttenuation);
+                    half3 illumination = ambient * .74 + transmitted;
+                    half3 cloth = canvas * (illumination / (1 + illumination * .46)) + _HighlightColor.rgb * 1.5;
+                    shaded = lerp(cloth, shaded, preservedCoverage * _PreserveDecalColor);
+                }
                 return half4(MixFog(shaded, input.fog), 1.0);
             }
             ENDHLSL

@@ -67,9 +67,9 @@ namespace PirateSlop
             {
                 position = position,
                 velocity = new Vector3(Random.Range(-.04f, .04f), Random.Range(.08f, .14f), Random.Range(-.04f, .04f)) * scale,
-                startSize = Random.Range(.45f, .55f) * scale,
+                startSize = (scale < 1f ? Random.Range(.45f, .55f) : Random.Range(.74f, .94f)) * scale,
                 startLifetime = Lifetime,
-                startColor = new Color(.60f, .59f, .55f, .4f),
+                startColor = new Color(.60f, .59f, .55f, scale < 1f ? .4f : .21f),
                 rotation = Random.Range(0f, 360f)
             };
             particles.Emit(puff, 1);

@@ -44,11 +44,21 @@
 
 | Файл | Краткое описание |
 | --- | --- |
+| [Assets/Prefabs/Environment/Reef_BrokenGate.prefab](<../../Assets/Prefabs/Environment/Reef_BrokenGate.prefab>) | Префаб Unity; Мир, острова и океан |
+| [Assets/Prefabs/Environment/Reef_Castaway.prefab](<../../Assets/Prefabs/Environment/Reef_Castaway.prefab>) | Префаб Unity; Мир, острова и океан |
+| [Assets/Prefabs/Environment/Reef_Graveyard.prefab](<../../Assets/Prefabs/Environment/Reef_Graveyard.prefab>) | Префаб Unity; Мир, острова и океан |
+| [Assets/Prefabs/Environment/Reef_JaggedBack.prefab](<../../Assets/Prefabs/Environment/Reef_JaggedBack.prefab>) | Префаб Unity; Мир, острова и океан |
+| [Assets/Prefabs/Environment/Reef_LeaningTwins.prefab](<../../Assets/Prefabs/Environment/Reef_LeaningTwins.prefab>) | Префаб Unity; Мир, острова и океан |
+| [Assets/Prefabs/Environment/Reef_Light.prefab](<../../Assets/Prefabs/Environment/Reef_Light.prefab>) | Префаб Unity; Мир, острова и океан |
 | [Assets/Prefabs/Environment/Reef_Moai_A.prefab](<../../Assets/Prefabs/Environment/Reef_Moai_A.prefab>) | Префаб Unity |
+| [Assets/Prefabs/Environment/Reef_Prow.prefab](<../../Assets/Prefabs/Environment/Reef_Prow.prefab>) | Префаб Unity; Мир, острова и океан |
+| [Assets/Prefabs/Environment/Reef_Sailfin.prefab](<../../Assets/Prefabs/Environment/Reef_Sailfin.prefab>) | Префаб Unity; Мир, острова и океан |
 | [Assets/Prefabs/Environment/Reef_ShallowField_A.prefab](<../../Assets/Prefabs/Environment/Reef_ShallowField_A.prefab>) | Префаб Unity |
 | [Assets/Prefabs/Environment/Reef_Spires_A.prefab](<../../Assets/Prefabs/Environment/Reef_Spires_A.prefab>) | Префаб Unity |
 | [Assets/Prefabs/Environment/Reef_Spires_B.prefab](<../../Assets/Prefabs/Environment/Reef_Spires_B.prefab>) | Префаб Unity |
 | [Assets/Prefabs/Environment/Reef_Spires_C.prefab](<../../Assets/Prefabs/Environment/Reef_Spires_C.prefab>) | Префаб Unity |
+| [Assets/Prefabs/Environment/Reef_SplitCrown.prefab](<../../Assets/Prefabs/Environment/Reef_SplitCrown.prefab>) | Префаб Unity; Мир, острова и океан |
+| [Assets/Prefabs/Environment/Reef_Watch.prefab](<../../Assets/Prefabs/Environment/Reef_Watch.prefab>) | Префаб Unity; Мир, острова и океан |
 | [Assets/Prefabs/Environment/SeaArch_Huge_A.prefab](<../../Assets/Prefabs/Environment/SeaArch_Huge_A.prefab>) | Префаб Unity |
 | [Assets/Prefabs/Environment/Sea_Lagoon_Cave.prefab](<../../Assets/Prefabs/Environment/Sea_Lagoon_Cave.prefab>) | Префаб Unity |
 
@@ -185,7 +195,7 @@
 
 | Файл | Краткое описание |
 | --- | --- |
-| [Assets/Prefabs/World/SandyIslands/BalanceSandyIsland.prefab](<../../Assets/Prefabs/World/SandyIslands/BalanceSandyIsland.prefab>) | Префаб Unity; Остров с весами и пятью камнями |
+| [Assets/Prefabs/World/SandyIslands/BalanceSandyIsland.prefab](<../../Assets/Prefabs/World/SandyIslands/BalanceSandyIsland.prefab>) | Префаб Unity; Мир, острова и океан, Остров с весами и пятью камнями |
 | [Assets/Prefabs/World/SandyIslands/SingleLandingRockIsland.prefab](<../../Assets/Prefabs/World/SandyIslands/SingleLandingRockIsland.prefab>) | Префаб Unity; Мир, острова и океан, Тестовая карта и водоворот, Rock Ring — ивент камикадзе |
 | [Assets/Prefabs/World/SandyIslands/SmallSandyIsland.prefab](<../../Assets/Prefabs/World/SandyIslands/SmallSandyIsland.prefab>) | Префаб Unity; Мир, острова и океан, Тестовая карта и водоворот, Остров с весами и пятью камнями |
 | [Assets/Prefabs/World/SandyIslands/TwoLandingIsland.prefab](<../../Assets/Prefabs/World/SandyIslands/TwoLandingIsland.prefab>) | Префаб Unity; Мир, острова и океан, Тестовая карта и водоворот, Пушечный пролом |

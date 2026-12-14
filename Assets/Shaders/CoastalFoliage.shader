@@ -24,6 +24,7 @@ Shader "PirateSlop/CoastalFoliage"
         TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
         TEXTURE2D(_AlphaMap); SAMPLER(sampler_AlphaMap);
         TEXTURE2D(_BumpMap); SAMPLER(sampler_BumpMap);
+        float4 _MainOceanSurf;
         CBUFFER_START(UnityPerMaterial)
             float4 _BaseMap_ST, _BaseColor;
             float _Cutoff, _NormalScale, _LeafTintStrength;
@@ -59,6 +60,8 @@ Shader "PirateSlop/CoastalFoliage"
             float flutter=sin(_Time.y*3.1+dot(p.positionWS.xz,float2(1.8,2.7)))*.12;
             float bend=(wave+flutter*height*height)*height*height*_WindStrength;
             float2 direction=float2(.92,.39);
+            float tip=saturate((p.positionWS.y-UNITY_MATRIX_M._m13)*1.45);
+            bend+=_MainOceanSurf.x*tip*tip*(flutter*.15+wave*.023)*(1+_MainOceanSurf.y);
             p.positionWS.xz+=direction*bend;
             output.positionCS=TransformWorldToHClip(p.positionWS);
             output.positionWS=p.positionWS;
@@ -101,6 +104,7 @@ Shader "PirateSlop/CoastalFoliage"
                 half3 leafColor=half3(.35,.52,.16)*clamp(luminance*3.5,.55,1.45);
                 float leafMask=smoothstep(.005,.045,color.g-color.r*.85);
                 color=lerp(color,leafColor,_LeafTintStrength*leafMask);
+                color*=lerp(half3(1,1,1),lerp(half3(.66,1.06,1.15),half3(1.13,1.09,.79),saturate(luminance*3.1)),leafMask*_MainOceanSurf.z);
                 float3 normal=normalize(input.normalWS)*IS_FRONT_VFACE(face,1,-1);
                 float3 tangent=normalize(input.tangentWS.xyz);
                 float3 bitangent=cross(normal,tangent)*input.tangentWS.w;

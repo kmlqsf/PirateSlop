@@ -7,11 +7,13 @@ namespace PirateSlop.World
     public sealed class CoastalShoreFoamVfx : MonoBehaviour
     {
         const int Resolution = 256;
-        const float Extent = 192f;
+        bool openSea;
+        float nextBreaker;
+        float Extent => openSea ? 288f : 192f;
         const float CellSize = 24f;
         const float ContactSpacing = 1.5f;
         const float ProbeSpacing = 8f;
-        const float FoamDistance = 72f;
+        float FoamDistance => openSea ? 124f : 72f;
         const int MaximumContacts = 2048;
         const int MaximumProbes = 64;
         const int StampsPerFrame = 256;
@@ -31,6 +33,7 @@ namespace PirateSlop.World
         {
             public Source Source;
             public Vector3 Position;
+            public Vector3 Outward;
             public float Foam, Height, SampleTime, Density, DensityTime;
             public bool Sampled;
         }
@@ -115,7 +118,9 @@ namespace PirateSlop.World
                         var probeKey = new Vector2Int(Mathf.FloorToInt(position.x / ProbeSpacing), Mathf.FloorToInt(position.z / ProbeSpacing));
                         if (!source.Probes.TryGetValue(probeKey, out var probe))
                         {
-                            probe = new Probe { Source = source, Position = position };
+                            var normal = Vector3.Cross(b - a, Vector3.up).normalized;
+                            if (Vector3.Dot(normal, position - owner.position) < 0) normal = -normal;
+                            probe = new Probe { Source = source, Position = position, Outward = normal };
                             source.Probes.Add(probeKey, probe);
                         }
                         var cell = Cell(position.x, position.z);
@@ -167,6 +172,8 @@ namespace PirateSlop.World
 
         void Awake()
         {
+            var world = ProceduralWorld.Instance;
+            openSea = world != null && MainOceanMap.IsMain(world.Layout);
             atlas = new Texture2D(Resolution, Resolution, TextureFormat.RGHalf, false, true)
             {
                 name = "CoastalShoreFoamAtlas",
@@ -181,7 +188,7 @@ namespace PirateSlop.World
             int index = 0;
             for (int z = -3; z <= 3; z++) for (int x = -3; x <= 3; x++)
             {
-                float distance = Mathf.Sqrt(x * x + z * z) * Extent / Resolution;
+                float distance = Mathf.Sqrt(x * x + z * z) * (openSea ? .57f : Extent / Resolution);
                 controlKernel[index] = 1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.65f, 2.2f, distance));
                 foamKernel[index++] = 1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.25f, 1.7f, distance));
             }
@@ -279,7 +286,7 @@ namespace PirateSlop.World
                     if (Mathf.Abs(contact.Position.y - seaLevel) > 2f) continue;
                     float distance = Vector2.Distance(new Vector2(contact.Position.x, contact.Position.z), new Vector2(eye.x, eye.z));
                     if (distance >= FoamDistance) continue;
-                    contact.Fade = 1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(52f, FoamDistance, distance));
+                    contact.Fade = 1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(openSea ? 82f : 52f, FoamDistance, distance));
                     contacts.Add(contact);
                     if (contacts.Count == MaximumContacts) break;
                 }
@@ -342,6 +349,15 @@ namespace PirateSlop.World
                 float rise = probe.Sampled && elapsed < 1f ? Mathf.Max(0, (height - probe.Height) / Mathf.Max(elapsed, .01f)) : 0;
                 float decay = probe.Sampled ? probe.Foam * Mathf.Exp(-elapsed * .75f) : 0;
                 probe.Foam = Mathf.Max(decay, Mathf.Clamp01((height - probe.Position.y + .35f) * .35f + rise * .15f));
+                if (openSea && now >= nextBreaker && rise > 1.1f && height > ocean.SeaLevel + .18f &&
+                    WaterBowSpray.Instance != null && (observer.transform.position - probe.Position).sqrMagnitude < 95f * 95f)
+                {
+                    var crest = probe.Position + probe.Outward * .42f;
+                    crest.y = height + .07f;
+                    WaterBowSpray.Instance.EmitImpact(crest, Vector3.up * .45f, Vector3.zero, probe.Outward,
+                        Mathf.InverseLerp(.6f, 3.6f, rise), .75f);
+                    nextBreaker = now + .29f;
+                }
                 probe.Height = height;
                 probe.SampleTime = now;
                 probe.Sampled = true;
@@ -372,6 +388,7 @@ namespace PirateSlop.World
                     weight += amount;
                 }
                 contact.Density = weight > 0 ? sum / weight : .06f;
+                if (openSea) contact.Density = Mathf.Clamp01(.14f + contact.Density * 1.32f);
             }
             foamCursor = 0;
             buildingFoam = true;

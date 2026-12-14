@@ -55,7 +55,17 @@ namespace PirateSlop.World
             return bird;
         }
 
-        public void Initialize(int seed)
+        public void Initialize(int seed) => Build(seed, true);
+
+        public static SeagullVisual CreateScenic(Transform parent, int seed)
+        {
+            var bird = new GameObject("CoastalGull").AddComponent<SeagullVisual>();
+            bird.transform.SetParent(parent, false);
+            bird.Build(seed, false);
+            return bird;
+        }
+
+        void Build(int seed, bool interactive)
         {
             if (body != null) return;
             EnsureMeshes();
@@ -79,6 +89,7 @@ namespace PirateSlop.World
                 Part(tips[side], "OuterWing", outer[side], Vector3.zero, Vector3.one, dark);
             }
             feet = Part(transform, "Feet", feetMesh, Vector3.zero, Vector3.one, feetMaterial);
+            if (!interactive) return;
             Hitbox(body, Vector3.zero, new Vector3(.25f, .22f, .67f));
             Hitbox(head, new Vector3(0, 0, .08f), new Vector3(.19f, .19f, .27f));
             for (int side = 0; side < 2; side++)

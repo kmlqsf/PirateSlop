@@ -6,7 +6,7 @@ namespace PirateSlop.World
     public static class MainOceanMap
     {
         public const string Marker = "main_ocean";
-        public const string Revision = "ocean-scenery-2";
+        public const string Revision = "ocean-headlands-3";
 
         public static bool IsMain(WorldLayout layout) => layout != null && layout.Points.Exists(p => p.Tag == Marker);
         public static bool UsesModernOcean(WorldLayout layout) => IsMain(layout) || EnvironmentTestGallery.IsTest(layout) || TutorialBay.IsTutorial(layout);
@@ -44,6 +44,7 @@ namespace PirateSlop.World
         {
             if (!layout.Points.Exists(p => p.Id == Marker + "/" + Revision)) throw new InvalidOperationException("The ocean map differs from the host. Update the game assets.");
             SpawnEnvironment(parent);
+            TradeWindSky.Create(parent, layout.Seed);
             MainOceanEvents.SpawnStatic(layout, parent);
             var root = new GameObject("CentralWhirlpool");
             root.transform.SetParent(parent, false);

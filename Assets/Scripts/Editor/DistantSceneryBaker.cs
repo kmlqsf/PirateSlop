@@ -8,17 +8,16 @@ namespace PirateSlop.Editor
 {
     public static class DistantSceneryBaker
     {
-        public const string Revision = "horizon-3";
+        public const string Revision = "horizon-4";
         public static Mesh Bake(GameObject prefab, float radius, string path)
         {
             var vertices = new List<Vector3>();
             var triangles = new List<int>();
             var seen = new HashSet<MeshFilter>();
-            foreach (var visual in prefab.GetComponentsInChildren<CoastalRockVisual>(true))
+            foreach (var group in prefab.GetComponentsInChildren<LODGroup>(true))
             {
-                if (visual.Contours == null || visual.Contours.Length == 0) continue;
-                var group = visual.GetComponent<LODGroup>();
-                if (group == null) continue;
+                var visual = group.GetComponent<CoastalRockVisual>();
+                if (group.name != "Relics" && (visual == null || visual.Contours == null || visual.Contours.Length == 0)) continue;
                 var levels = group.GetLODs();
                 if (levels.Length == 0) continue;
                 foreach (var renderer in levels[levels.Length - 1].renderers)

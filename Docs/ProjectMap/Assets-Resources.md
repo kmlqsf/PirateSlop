@@ -101,7 +101,9 @@
 
 | Файл | Краткое описание |
 | --- | --- |
+| [Assets/Resources/MainOcean/Cumulus.asset](<../../Assets/Resources/MainOcean/Cumulus.asset>) | Настройки или данные Unity; Мир, острова и океан |
 | [Assets/Resources/MainOcean/Scenery.prefab](<../../Assets/Resources/MainOcean/Scenery.prefab>) | Префаб Unity; Мир, острова и океан |
+| [Assets/Resources/MainOcean/TradeWind.mat](<../../Assets/Resources/MainOcean/TradeWind.mat>) | Материал Unity; Мир, острова и океан |
 
 ## Assets/Resources/Menu
 

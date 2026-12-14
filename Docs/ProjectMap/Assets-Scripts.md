@@ -122,6 +122,7 @@
 | [Assets/Scripts/Editor/GltfPropImporter.cs](<../../Assets/Scripts/Editor/GltfPropImporter.cs>) | Исходник C#: GltfPropImporter; Модели и Blender |
 | [Assets/Scripts/Editor/HandLanternSetup.cs](<../../Assets/Scripts/Editor/HandLanternSetup.cs>) | Исходник C#: HandLanternSetup; Предметы, лут и инвентарь |
 | [Assets/Scripts/Editor/HandMortarSetup.cs](<../../Assets/Scripts/Editor/HandMortarSetup.cs>) | Исходник C#: HandMortarSetup; Личное оружие и урон |
+| [Assets/Scripts/Editor/HeadlandBaker.cs](<../../Assets/Scripts/Editor/HeadlandBaker.cs>) | Исходник C#: HeadlandBaker; Мир, острова и океан |
 | [Assets/Scripts/Editor/HolyGrenadeSetup.cs](<../../Assets/Scripts/Editor/HolyGrenadeSetup.cs>) | Исходник C#: HolyGrenadeSetup |
 | [Assets/Scripts/Editor/HookSetup.cs](<../../Assets/Scripts/Editor/HookSetup.cs>) | Исходник C#: HookSetup |
 | [Assets/Scripts/Editor/InventorySlotSetup.cs](<../../Assets/Scripts/Editor/InventorySlotSetup.cs>) | Исходник C#: InventorySlotSetup |
@@ -210,6 +211,7 @@
 | [Assets/Scripts/Editor/SupplyCompositionSetup.cs](<../../Assets/Scripts/Editor/SupplyCompositionSetup.cs>) | Исходник C#: SupplyCompositionSetup |
 | [Assets/Scripts/Editor/SwimmingSetup.cs](<../../Assets/Scripts/Editor/SwimmingSetup.cs>) | Исходник C#: SwimmingSetup |
 | [Assets/Scripts/Editor/TestSkySetup.cs](<../../Assets/Scripts/Editor/TestSkySetup.cs>) | Исходник C#: TestSkySetup; Шторм, зона, дождь и объёмный туман, Тестовая карта и водоворот |
+| [Assets/Scripts/Editor/TradeWindBaker.cs](<../../Assets/Scripts/Editor/TradeWindBaker.cs>) | Исходник C#: TradeWindBaker; Мир, острова и океан |
 | [Assets/Scripts/Editor/UpperDestructionAssetSetup.Assemblies.cs](<../../Assets/Scripts/Editor/UpperDestructionAssetSetup.Assemblies.cs>) | Исходник C#: UpperDestructionAssetSetup; Экспериментальные верхние разрушения корабля |
 | [Assets/Scripts/Editor/UpperDestructionAssetSetup.Geometry.cs](<../../Assets/Scripts/Editor/UpperDestructionAssetSetup.Geometry.cs>) | Исходник C#: UpperDestructionAssetSetup; Экспериментальные верхние разрушения корабля, Экспериментальные верхние разрушения корабля |
 | [Assets/Scripts/Editor/UpperDestructionAssetSetup.Objects.cs](<../../Assets/Scripts/Editor/UpperDestructionAssetSetup.Objects.cs>) | Исходник C#: UpperDestructionAssetSetup; Экспериментальные верхние разрушения корабля |
@@ -656,7 +658,7 @@
 | [Assets/Scripts/UI/BrassHud.cs](<../../Assets/Scripts/UI/BrassHud.cs>) | Исходник C#: BrassHud; Меню и HUD |
 | [Assets/Scripts/UI/CannonRangeHud.cs](<../../Assets/Scripts/UI/CannonRangeHud.cs>) | Исходник C#: CannonRangeHud |
 | [Assets/Scripts/UI/ClosedCaptions.cs](<../../Assets/Scripts/UI/ClosedCaptions.cs>) | Исходник C#: ClosedCaptions, Caption; Меню и HUD |
-| [Assets/Scripts/UI/ContextPrompt.cs](<../../Assets/Scripts/UI/ContextPrompt.cs>) | Исходник C#: ContextPrompt, Row; Меню и HUD |
+| [Assets/Scripts/UI/ContextPrompt.cs](<../../Assets/Scripts/UI/ContextPrompt.cs>) | Исходник C#: ContextPrompt, Prompt, Row; Меню и HUD |
 | [Assets/Scripts/UI/CrewPresentation.cs](<../../Assets/Scripts/UI/CrewPresentation.cs>) | Исходник C#: CrewPresentation, Plate; Персонаж, камера и анимации, Сеть, сессия и Steam, Новая система ботов, Меню и HUD |
 | [Assets/Scripts/UI/GameSettings.cs](<../../Assets/Scripts/UI/GameSettings.cs>) | Исходник C#: ColorblindMode, PicturePreset, PictureLook, GameSettings; Меню и HUD |
 | [Assets/Scripts/UI/GameTelemetry.cs](<../../Assets/Scripts/UI/GameTelemetry.cs>) | Исходник C#: GameTelemetry; Меню и HUD, Производительность и тест нагрузки без AI |
@@ -709,6 +711,7 @@
 | [Assets/Scripts/World/MainOceanMap.cs](<../../Assets/Scripts/World/MainOceanMap.cs>) | Исходник C#: MainOceanMap; Мир, острова и океан |
 | [Assets/Scripts/World/MainOceanScenery.cs](<../../Assets/Scripts/World/MainOceanScenery.cs>) | Исходник C#: MainOceanScenery, Asset, Builder; Мир, острова и океан |
 | [Assets/Scripts/World/OceanHeightSource.cs](<../../Assets/Scripts/World/OceanHeightSource.cs>) | Исходник C#: OceanHeightSource; Мир, острова и океан, Тестовая карта и водоворот |
+| [Assets/Scripts/World/OffshoreLife.cs](<../../Assets/Scripts/World/OffshoreLife.cs>) | Исходник C#: OffshoreLife, Reef; Мир, острова и океан |
 | [Assets/Scripts/World/PlatformingLeverTarget.cs](<../../Assets/Scripts/World/PlatformingLeverTarget.cs>) | Исходник C#: PlatformingLeverTarget; Лестница контрабандистов — морской платформинг |
 | [Assets/Scripts/World/ProceduralWorld.cs](<../../Assets/Scripts/World/ProceduralWorld.cs>) | Исходник C#: ProceduralWorld; Фоновая рыба в океане, Мир, острова и океан |
 | [Assets/Scripts/World/ProjectileWaterFlight.cs](<../../Assets/Scripts/World/ProjectileWaterFlight.cs>) | Исходник C#: ProjectileWaterFlight; Пушки, ядра и лафеты, Личное оружие и урон, Мир, острова и океан |
@@ -727,6 +730,7 @@
 | [Assets/Scripts/World/SupplyIslandComposition.cs](<../../Assets/Scripts/World/SupplyIslandComposition.cs>) | Исходник C#: SupplyIslandComposition |
 | [Assets/Scripts/World/TestOceanController.cs](<../../Assets/Scripts/World/TestOceanController.cs>) | Исходник C#: TestOceanController; Мир, острова и океан, Тестовая карта и водоворот |
 | [Assets/Scripts/World/TestSkyDayNight.cs](<../../Assets/Scripts/World/TestSkyDayNight.cs>) | Исходник C#: TestSkyDayNight; Шторм, зона, дождь и объёмный туман, Тестовая карта и водоворот |
+| [Assets/Scripts/World/TradeWindSky.cs](<../../Assets/Scripts/World/TradeWindSky.cs>) | Исходник C#: TradeWindSky; Мир, острова и океан |
 | [Assets/Scripts/World/TutorialBay.cs](<../../Assets/Scripts/World/TutorialBay.cs>) | Исходник C#: TutorialBay; Мир, острова и океан |
 | [Assets/Scripts/World/UnderwaterEnvironment.cs](<../../Assets/Scripts/World/UnderwaterEnvironment.cs>) | Исходник C#: UnderwaterEnvironment; Движение корабля и палуба, Мир, острова и океан, Тестовая карта и водоворот |
 | [Assets/Scripts/World/UnderwaterLife.cs](<../../Assets/Scripts/World/UnderwaterLife.cs>) | Исходник C#: UnderwaterLife; Фоновая рыба в океане |

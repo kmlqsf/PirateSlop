@@ -120,7 +120,7 @@ Shader "PirateSlop/Bilge Leak"
                     float2 turbulence = (a + b * .43) * .7;
                     p = JetPosition(origin, axis, speed, age, relative, strong);
                     float growth = smoothstep(.005, .2, age);
-                    float amplitude = lerp(.013, .13, strong) * growth * sqrt(max(.001, age));
+                    float amplitude = lerp(.052, .20, strong) * growth * sqrt(max(.001, age));
                     p += (across * turbulence.x + sideways * turbulence.y) * amplitude;
                     p += axis * turbulence.y * amplitude * .3;
                     age /= lerp(.85, .68, strong);
@@ -256,8 +256,8 @@ Shader "PirateSlop/Bilge Leak"
                 foam = smoothstep(.32, .75, coarse) * aeration * lerp(.12, .64, i.color.g);
                 foam += smoothstep(.43, .79, fine) * aeration * .32 * i.color.g;
                 foam += i.state.y * smoothstep(.45, .78, fine) * .26;
-                float breakup = smoothstep(.32, .85, i.state.x);
-                float ragged = 1 - smoothstep(.4, .83, coarse + detail.x * .6) * breakup;
+                float breakup = smoothstep(.08, .74, i.state.x);
+                float ragged = 1 - smoothstep(.36, .78, coarse + detail.x * .82 + .18 * fine) * breakup;
                 float tail = 1 - smoothstep(.57, 1, i.state.x + detail.y * .25);
                 alpha = _Opacity * lerp(.9, 1, saturate(foam)) * ragged * tail * intensity;
                 alpha *= lerp(1, .65 + foam * .3, i.state.y);

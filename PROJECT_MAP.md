@@ -1,6 +1,6 @@
 # PirateSlop — карта проекта
 
-Снимок файлов: 2026-11-25. Корень: `C:\Users\K\Project`.
+Снимок файлов: 2026-12-14. Корень: `C:\Users\K\Project`.
 
 ## Как пользоваться
 
@@ -12,14 +12,14 @@
 
 ## Полный каталог
 
-Учтено 14560 файлов без `.meta`. Ещё 13113 файлов `.meta` сопровождают ассеты/папки: их путь — путь ассета или папки плюс `.meta`; сохраняй их GUID. Сама карта и её автоматически созданные приложения не входят в подсчёт.
+Учтено 14660 файлов без `.meta`. Ещё 13167 файлов `.meta` сопровождают ассеты/папки: их путь — путь ассета или папки плюс `.meta`; сохраняй их GUID. Сама карта и её автоматически созданные приложения не входят в подсчёт.
 
 | Раздел | Назначение | Файлов |
 | --- | --- | ---: |
 | [.agents](<Docs/ProjectMap/.agents.md>) | Ресурсы раздела; точный состав — в каталоге | 1 |
 | [.cursor](<Docs/ProjectMap/.cursor.md>) | Ресурсы раздела; точный состав — в каталоге | 1 |
 | [.opencode](<Docs/ProjectMap/.opencode.md>) | Ресурсы раздела; точный состав — в каталоге | 1 |
-| [Art](<Docs/ProjectMap/Art.md>) | Исходники арта и Blender | 593 |
+| [Art](<Docs/ProjectMap/Art.md>) | Исходники арта и Blender | 595 |
 | [Assets](<Docs/ProjectMap/Assets.md>) | Ресурсы раздела; точный состав — в каталоге | 2 |
 | [Assets/Animations](<Docs/ProjectMap/Assets-Animations.md>) | Анимации | 38 |
 | [Assets/Audio](<Docs/ProjectMap/Assets-Audio.md>) | Звуковые ресурсы и лицензии | 468 |
@@ -30,23 +30,23 @@
 | [Assets/Game](<Docs/ProjectMap/Assets-Game.md>) | Игровые подсистемы и эффекты | 83 |
 | [Assets/Houidisoft technology](<Docs/ProjectMap/Assets-Houidisoft technology.md>) | Ресурсы раздела; точный состав — в каталоге | 12 |
 | [Assets/JMO Assets](<Docs/ProjectMap/Assets-JMO Assets.md>) | Ресурсы раздела; точный состав — в каталоге | 19 |
-| [Assets/Materials](<Docs/ProjectMap/Assets-Materials.md>) | Материалы | 142 |
+| [Assets/Materials](<Docs/ProjectMap/Assets-Materials.md>) | Материалы | 146 |
 | [Assets/Mirza](<Docs/ProjectMap/Assets-Mirza.md>) | Ресурсы раздела; точный состав — в каталоге | 1 |
-| [Assets/Models](<Docs/ProjectMap/Assets-Models.md>) | Модели и связанные ресурсы | 9672 |
+| [Assets/Models](<Docs/ProjectMap/Assets-Models.md>) | Модели и связанные ресурсы | 9703 |
 | [Assets/Plugins](<Docs/ProjectMap/Assets-Plugins.md>) | Плагины | 5 |
-| [Assets/Prefabs](<Docs/ProjectMap/Assets-Prefabs.md>) | Готовые игровые объекты | 139 |
-| [Assets/Resources](<Docs/ProjectMap/Assets-Resources.md>) | Ресурсы, доступные для загрузки по имени | 177 |
+| [Assets/Prefabs](<Docs/ProjectMap/Assets-Prefabs.md>) | Готовые игровые объекты | 149 |
+| [Assets/Resources](<Docs/ProjectMap/Assets-Resources.md>) | Ресурсы, доступные для загрузки по имени | 179 |
 | [Assets/Scenes](<Docs/ProjectMap/Assets-Scenes.md>) | Сохранённые сцены | 3 |
-| [Assets/Scripts](<Docs/ProjectMap/Assets-Scripts.md>) | Игровой код и редакторские инструменты | 638 |
+| [Assets/Scripts](<Docs/ProjectMap/Assets-Scripts.md>) | Игровой код и редакторские инструменты | 642 |
 | [Assets/Settings](<Docs/ProjectMap/Assets-Settings.md>) | Настройки игровых систем и рендеринга | 60 |
-| [Assets/Shaders](<Docs/ProjectMap/Assets-Shaders.md>) | Шейдеры | 23 |
+| [Assets/Shaders](<Docs/ProjectMap/Assets-Shaders.md>) | Шейдеры | 24 |
 | [Assets/StreamingAssets](<Docs/ProjectMap/Assets-StreamingAssets.md>) | Ресурсы раздела; точный состав — в каталоге | 5 |
 | [Assets/Tests](<Docs/ProjectMap/Assets-Tests.md>) | Исходники проверок | 19 |
 | [Assets/ThirdParty](<Docs/ProjectMap/Assets-ThirdParty.md>) | Сторонние ресурсы | 20 |
 | [Assets/TutorialInfo](<Docs/ProjectMap/Assets-TutorialInfo.md>) | Ресурсы раздела; точный состав — в каталоге | 2 |
 | [Assets/UI](<Docs/ProjectMap/Assets-UI.md>) | Ресурсы интерфейса | 42 |
-| [Assets/_Recovery](<Docs/ProjectMap/Assets-_Recovery.md>) | Сохранённые восстановленные данные | 11 |
-| [Captures](<Docs/ProjectMap/Captures.md>) | Ресурсы раздела; точный состав — в каталоге | 1021 |
+| [Assets/_Recovery](<Docs/ProjectMap/Assets-_Recovery.md>) | Сохранённые восстановленные данные | 13 |
+| [Captures](<Docs/ProjectMap/Captures.md>) | Ресурсы раздела; точный состав — в каталоге | 1065 |
 | [Docs](<Docs/ProjectMap/Docs.md>) | Документы и сохранённые отчёты | 316 |
 | [Packages](<Docs/ProjectMap/Packages.md>) | Манифест, lock-файл и встроенные пакеты | 924 |
 | [ProjectSettings](<Docs/ProjectMap/ProjectSettings.md>) | Настройки Unity | 29 |
@@ -1143,6 +1143,7 @@ AmbientFishSetup создаёт отдельные Resources/Underwater/Ambient*
 
 Ключевые слова: мир, острова, карта, океан, water.
 
+14.12.2026. Основной океан ocean-headlands-3. Вращение Terrain у Kamikaze и Balance нулевое, основания через MainOceanEvents. Декоративные острова заменены на скальные группы и ориентиры. Для пересборки в Editor сначала CoastalEnvironmentSetup.ImportHeadlands с именами изменённых FBX без суффиксов LOD, затем HeadlandBaker.Bake и MainOceanScenerySetup.Prepare. Облака пересобирает TradeWindBaker.Bake.
 2026-10-20: утверждена основная карта 10→5→3→2:20ивентов, все14типов, сложные без повторов. MainOceanEvents создаёт сериализованные точки по seed;10стартов за внешним поясом,5общих целей между соседними парами, форт и платформинг напротив друг друга в D, камикадзе в B за краем воронки. Захват толькоB. Сервер создаёт сетевые события; остров камикадзе создаётся у всех клиентов по ссылке DefaultLoot.KamikazeIslandPrefab. Награды: простые3–4, сложные6–7, финальные8разных позиций при прежних весах/пачках и штатном начислении улучшений. Одна стартовая рыба на игрока основной карты; тестовые предметы и автосундук не включаются. Принудительное сближение стартов отключено для основной карты. См. Docs/MainOceanEvents.md; игровая, сетевая и FPS-приёмка остаются открытыми.
 2026-10-20: обычная сессия создаёт MainOceanMap вместо старой процедурной карты: радиус4000м/глубина200м из тестового окружения, общие Ocean и SkyDayNight, тестовая стена зоны, воронка и кольцо кракена строго в центре. Ивенты, острова, скалы, галерейные надписи, автоматические чайки с лутом и случайный кракен отключены только для основной карты. Тестовая карта сохранена отдельно. ExperimentalShipEquipment и автоматический TestUpgradeChest доступны только в тестовой карте; в основной игре их спавн и пополнение запрещены сервером. Совместимость окружения включена в CatalogHash; волны и кольцо кракена синхронизируются также в основной игре. Игровая и сетевая проверка остаются пользователю.
 2026-10-10 после очередного отклонения дыма: только environment_test. Самостоятельный шум128³ RGBAHalf с аналитическим градиентом и mip-цепочкой готовится GPU один раз при подготовке зоны; три выборки64/29/9м, полный вывод1.0, без столбов14м и деформации ячеек32³. До160 геометрических шагов1–2.5м, пустота до10м, уточнение4проб, ранний выход.003; огромные оптические интервалы отклонены после нативного просмотра как источник колец. Перед фронтом реальные падающие объёмные массы12–16с со шлейфом, затем уплощение/рост45%/растекание3м/исчезновение3с; соседство3×3 без отсечения краёв. GPU-карта реальных Gerstner-волн128²/512м/4м, с текущим временем/управлением и водоворотом. Наступление сохраняет возврат низа под массу; высота+15м, заполненная глубина и ориентир10м сохранены, нижний запас SeaLevel−12м. По отдельному запросу добавлены6групп молний у границы: тройки0.6–0.75с, отдельный случайный поток; старые6групп/тройки0.75–1.05с внутри сохранены. Подсветка расширена48→58м/край22–36м/перенос.155 без повышения интенсивности. Массивы StormSmokeFlashVolumes/ChannelStarts/Ends12/72 имеют новые имена для сброса старого ограничения длины. Нативный изолированный предпросмотр включает тот же TraceTestSmoke: просмотрены дальний/ближний/касательный/увеличенный вид, пауза/наступление10/12с и вспышки. Без Play/изменения сцены/игрового FPS. Небо, дождь, рыбы, корабль и обезьяна не менялись. Подробности Docs/StormTestSmoke.md; старые заметки32³/.67 описывают отклонённые итерации.
@@ -1379,6 +1380,61 @@ CoastalSandSetup.Apply создаёт в12каменных префабах от
 - [Assets/Scripts/Networking/NetworkWeapon.cs](<Assets/Scripts/Networking/NetworkWeapon.cs>) — Исходник C#: NetworkWeapon.
 - [Assets/Scripts/Networking/SessionCrew.cs](<Assets/Scripts/Networking/SessionCrew.cs>) — Исходник C#: SessionController.
 - [Assets/Scripts/World/MainOceanScenery.cs](<Assets/Scripts/World/MainOceanScenery.cs>) — Исходник C#: MainOceanScenery, Asset, Builder.
+- [Assets/Scripts/World/TradeWindSky.cs](<Assets/Scripts/World/TradeWindSky.cs>) — Исходник C#: TradeWindSky.
+- [Assets/Scripts/World/OffshoreLife.cs](<Assets/Scripts/World/OffshoreLife.cs>) — Исходник C#: OffshoreLife, Reef.
+- [Assets/Scripts/Editor/TradeWindBaker.cs](<Assets/Scripts/Editor/TradeWindBaker.cs>) — Исходник C#: TradeWindBaker.
+- [Assets/Scripts/Editor/HeadlandBaker.cs](<Assets/Scripts/Editor/HeadlandBaker.cs>) — Исходник C#: HeadlandBaker.
+- [Assets/Shaders/TradeWind.shader](<Assets/Shaders/TradeWind.shader>) — Шейдер.
+- [Assets/Resources/MainOcean/Cumulus.asset](<Assets/Resources/MainOcean/Cumulus.asset>) — Настройки или данные Unity.
+- [Assets/Resources/MainOcean/TradeWind.mat](<Assets/Resources/MainOcean/TradeWind.mat>) — Материал Unity.
+- [Assets/Prefabs/World/SandyIslands/BalanceSandyIsland.prefab](<Assets/Prefabs/World/SandyIslands/BalanceSandyIsland.prefab>) — Префаб Unity.
+- [Assets/Prefabs/Environment/Reef_SplitCrown.prefab](<Assets/Prefabs/Environment/Reef_SplitCrown.prefab>) — Префаб Unity.
+- [Assets/Models/World/MainOceanHorizon/Reef_SplitCrown.asset](<Assets/Models/World/MainOceanHorizon/Reef_SplitCrown.asset>) — Настройки или данные Unity.
+- [Assets/Prefabs/Environment/Reef_Sailfin.prefab](<Assets/Prefabs/Environment/Reef_Sailfin.prefab>) — Префаб Unity.
+- [Assets/Models/World/MainOceanHorizon/Reef_Sailfin.asset](<Assets/Models/World/MainOceanHorizon/Reef_Sailfin.asset>) — Настройки или данные Unity.
+- [Assets/Prefabs/Environment/Reef_LeaningTwins.prefab](<Assets/Prefabs/Environment/Reef_LeaningTwins.prefab>) — Префаб Unity.
+- [Assets/Models/World/MainOceanHorizon/Reef_LeaningTwins.asset](<Assets/Models/World/MainOceanHorizon/Reef_LeaningTwins.asset>) — Настройки или данные Unity.
+- [Assets/Prefabs/Environment/Reef_JaggedBack.prefab](<Assets/Prefabs/Environment/Reef_JaggedBack.prefab>) — Префаб Unity.
+- [Assets/Models/World/MainOceanHorizon/Reef_JaggedBack.asset](<Assets/Models/World/MainOceanHorizon/Reef_JaggedBack.asset>) — Настройки или данные Unity.
+- [Assets/Prefabs/Environment/Reef_Light.prefab](<Assets/Prefabs/Environment/Reef_Light.prefab>) — Префаб Unity.
+- [Assets/Models/World/MainOceanHorizon/Reef_Light.asset](<Assets/Models/World/MainOceanHorizon/Reef_Light.asset>) — Настройки или данные Unity.
+- [Assets/Prefabs/Environment/Reef_Watch.prefab](<Assets/Prefabs/Environment/Reef_Watch.prefab>) — Префаб Unity.
+- [Assets/Models/World/MainOceanHorizon/Reef_Watch.asset](<Assets/Models/World/MainOceanHorizon/Reef_Watch.asset>) — Настройки или данные Unity.
+- [Assets/Prefabs/Environment/Reef_Castaway.prefab](<Assets/Prefabs/Environment/Reef_Castaway.prefab>) — Префаб Unity.
+- [Assets/Models/World/MainOceanHorizon/Reef_Castaway.asset](<Assets/Models/World/MainOceanHorizon/Reef_Castaway.asset>) — Настройки или данные Unity.
+- [Assets/Prefabs/Environment/Reef_Graveyard.prefab](<Assets/Prefabs/Environment/Reef_Graveyard.prefab>) — Префаб Unity.
+- [Assets/Models/World/MainOceanHorizon/Reef_Graveyard.asset](<Assets/Models/World/MainOceanHorizon/Reef_Graveyard.asset>) — Настройки или данные Unity.
+- [Assets/Prefabs/Environment/Reef_Prow.prefab](<Assets/Prefabs/Environment/Reef_Prow.prefab>) — Префаб Unity.
+- [Assets/Models/World/MainOceanHorizon/Reef_Prow.asset](<Assets/Models/World/MainOceanHorizon/Reef_Prow.asset>) — Настройки или данные Unity.
+- [Assets/Prefabs/Environment/Reef_BrokenGate.prefab](<Assets/Prefabs/Environment/Reef_BrokenGate.prefab>) — Префаб Unity.
+- [Assets/Models/World/MainOceanHorizon/Reef_BrokenGate.asset](<Assets/Models/World/MainOceanHorizon/Reef_BrokenGate.asset>) — Настройки или данные Unity.
+- [Assets/Models/World/CoastalEnvironment/Reef_SplitCrown_LOD0.fbx](<Assets/Models/World/CoastalEnvironment/Reef_SplitCrown_LOD0.fbx>) — Модель / анимации FBX.
+- [Assets/Models/World/CoastalEnvironment/Reef_SplitCrown_LOD1.fbx](<Assets/Models/World/CoastalEnvironment/Reef_SplitCrown_LOD1.fbx>) — Модель / анимации FBX.
+- [Assets/Models/World/CoastalEnvironment/Reef_SplitCrown_LOD2.fbx](<Assets/Models/World/CoastalEnvironment/Reef_SplitCrown_LOD2.fbx>) — Модель / анимации FBX.
+- [Assets/Models/World/CoastalEnvironment/Reef_Sailfin_LOD0.fbx](<Assets/Models/World/CoastalEnvironment/Reef_Sailfin_LOD0.fbx>) — Модель / анимации FBX.
+- [Assets/Models/World/CoastalEnvironment/Reef_Sailfin_LOD1.fbx](<Assets/Models/World/CoastalEnvironment/Reef_Sailfin_LOD1.fbx>) — Модель / анимации FBX.
+- [Assets/Models/World/CoastalEnvironment/Reef_Sailfin_LOD2.fbx](<Assets/Models/World/CoastalEnvironment/Reef_Sailfin_LOD2.fbx>) — Модель / анимации FBX.
+- [Assets/Models/World/CoastalEnvironment/Reef_LeaningTwins_LOD0.fbx](<Assets/Models/World/CoastalEnvironment/Reef_LeaningTwins_LOD0.fbx>) — Модель / анимации FBX.
+- [Assets/Models/World/CoastalEnvironment/Reef_LeaningTwins_LOD1.fbx](<Assets/Models/World/CoastalEnvironment/Reef_LeaningTwins_LOD1.fbx>) — Модель / анимации FBX.
+- [Assets/Models/World/CoastalEnvironment/Reef_LeaningTwins_LOD2.fbx](<Assets/Models/World/CoastalEnvironment/Reef_LeaningTwins_LOD2.fbx>) — Модель / анимации FBX.
+- [Assets/Models/World/CoastalEnvironment/Reef_JaggedBack_LOD0.fbx](<Assets/Models/World/CoastalEnvironment/Reef_JaggedBack_LOD0.fbx>) — Модель / анимации FBX.
+- [Assets/Models/World/CoastalEnvironment/Reef_JaggedBack_LOD1.fbx](<Assets/Models/World/CoastalEnvironment/Reef_JaggedBack_LOD1.fbx>) — Модель / анимации FBX.
+- [Assets/Models/World/CoastalEnvironment/Reef_JaggedBack_LOD2.fbx](<Assets/Models/World/CoastalEnvironment/Reef_JaggedBack_LOD2.fbx>) — Модель / анимации FBX.
+- [Assets/Models/World/CoastalEnvironment/Reef_SplitCrown_Collision.asset](<Assets/Models/World/CoastalEnvironment/Reef_SplitCrown_Collision.asset>) — Настройки или данные Unity.
+- [Assets/Models/World/CoastalEnvironment/Reef_Sailfin_Collision.asset](<Assets/Models/World/CoastalEnvironment/Reef_Sailfin_Collision.asset>) — Настройки или данные Unity.
+- [Assets/Models/World/CoastalEnvironment/Reef_LeaningTwins_Collision.asset](<Assets/Models/World/CoastalEnvironment/Reef_LeaningTwins_Collision.asset>) — Настройки или данные Unity.
+- [Assets/Models/World/CoastalEnvironment/Reef_JaggedBack_Collision.asset](<Assets/Models/World/CoastalEnvironment/Reef_JaggedBack_Collision.asset>) — Настройки или данные Unity.
+- [Assets/Models/World/CoastalEnvironment/BrokenProw.asset](<Assets/Models/World/CoastalEnvironment/BrokenProw.asset>) — Настройки или данные Unity.
+- [Assets/Models/World/CoastalEnvironment/CapsizedHull.asset](<Assets/Models/World/CoastalEnvironment/CapsizedHull.asset>) — Настройки или данные Unity.
+- [Assets/Models/World/CoastalEnvironment/Beacon.fbx](<Assets/Models/World/CoastalEnvironment/Beacon.fbx>) — Модель / анимации FBX.
+- [Assets/Models/World/CoastalEnvironment/BrokenTower.fbx](<Assets/Models/World/CoastalEnvironment/BrokenTower.fbx>) — Модель / анимации FBX.
+- [Assets/Models/World/CoastalEnvironment/Castaway.fbx](<Assets/Models/World/CoastalEnvironment/Castaway.fbx>) — Модель / анимации FBX.
+- [Assets/Materials/CoastalEnvironment/BeaconGlass.mat](<Assets/Materials/CoastalEnvironment/BeaconGlass.mat>) — Материал Unity.
+- [Assets/Materials/CoastalEnvironment/BeaconOxide.mat](<Assets/Materials/CoastalEnvironment/BeaconOxide.mat>) — Материал Unity.
+- [Assets/Materials/CoastalEnvironment/HeadlandIron.mat](<Assets/Materials/CoastalEnvironment/HeadlandIron.mat>) — Материал Unity.
+- [Assets/Materials/CoastalEnvironment/Driftwood.mat](<Assets/Materials/CoastalEnvironment/Driftwood.mat>) — Материал Unity.
+- [Art/Blender/World/CoastalEnvironment/ReefLandmarks.blend](<Art/Blender/World/CoastalEnvironment/ReefLandmarks.blend>) — Редактируемая сцена Blender.
+- [Art/Blender/World/CoastalEnvironment/Landmarks.blend](<Art/Blender/World/CoastalEnvironment/Landmarks.blend>) — Редактируемая сцена Blender.
 - [Assets/Scripts/Editor/MainOceanScenerySetup.cs](<Assets/Scripts/Editor/MainOceanScenerySetup.cs>) — Исходник C#: MainOceanScenerySetup.
 - [Assets/Resources/MainOcean/Scenery.prefab](<Assets/Resources/MainOcean/Scenery.prefab>) — Префаб Unity.
 - [Assets/Scripts/World/WorldMapDisplay.cs](<Assets/Scripts/World/WorldMapDisplay.cs>) — Исходник C#: WorldMapDisplay, MapMarker.
@@ -1748,7 +1804,7 @@ F8 в основной тестовой карте содержит ползун
 - [Assets/Scripts/UI/BrassHud.cs](<Assets/Scripts/UI/BrassHud.cs>) — Исходник C#: BrassHud.
 - [Assets/Scripts/Editor/BrassHudIconBaker.cs](<Assets/Scripts/Editor/BrassHudIconBaker.cs>) — Исходник C#: BrassHudIconBaker, Part.
 - [Assets/Resources/BrassHudItems.png](<Assets/Resources/BrassHudItems.png>) — Изображение / текстура.
-- [Assets/Scripts/UI/ContextPrompt.cs](<Assets/Scripts/UI/ContextPrompt.cs>) — Исходник C#: ContextPrompt, Row.
+- [Assets/Scripts/UI/ContextPrompt.cs](<Assets/Scripts/UI/ContextPrompt.cs>) — Исходник C#: ContextPrompt, Prompt, Row.
 - [Assets/Scripts/UI/GameTelemetry.cs](<Assets/Scripts/UI/GameTelemetry.cs>) — Исходник C#: GameTelemetry.
 - [Assets/Scripts/UI/PirateHudStyle.cs](<Assets/Scripts/UI/PirateHudStyle.cs>) — Исходник C#: PirateHudStyle.
 - [Assets/Scripts/UI/HudLayout.cs](<Assets/Scripts/UI/HudLayout.cs>) — Исходник C#: HudLayout, Scope.

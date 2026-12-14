@@ -20,6 +20,7 @@ namespace PirateSlop
         readonly LineRenderer[][] testGroups = new LineRenderer[TestLightningGroups][];
         readonly Vector3[][][] testPaths = new Vector3[TestLightningGroups][][];
         Material testBoltMaterial;
+        public float SkyFlash { get; private set; }
         bool testPrepared;
         float nextTestBurst;
         int nextTestGroup;
@@ -106,13 +107,17 @@ namespace PirateSlop
             }
             Vector4 primary = Vector4.zero, secondary = Vector4.zero;
             var timing = new Vector4(-10, -10, 0, 0);
+            SkyFlash = 0;
             for (int group = 0; group < TestLightningGroups; group++)
             {
                 float age = Clock - testStarted[group];
                 bool active = age >= 0 && age < 1.1f;
                 var position = testPositions[group];
                 float pulse = active ? TestLightningPulse(age) : 0;
-                bool near = Vector3.SqrMagnitude(viewer.transform.position - position) < 260 * 260;
+                float rangeSq = Vector3.SqrMagnitude(viewer.transform.position - position);
+                bool near = rangeSq < 260 * 260;
+                if (active && near && testShow[group])
+                    SkyFlash = Mathf.Max(SkyFlash, Mathf.Clamp01(pulse * LightningIntensity * 1.35f) * (1f - rangeSq / 67600f));
                 for (int branch = 0; branch < 5; branch++)
                 {
                     var line = testGroups[group][branch];
@@ -281,8 +286,9 @@ namespace PirateSlop
             {
                 var line = testGroups[group][branch];
                 line.SetPositions(testPaths[group][branch]);
-                line.startWidth = branch == 0 ? .18f : .095f;
-                line.endWidth = branch == 0 ? .1f : .035f;
+                float footprint = Mathf.Clamp(Vector3.Distance(viewer.transform.position, main[12]) * .0014f, .12f, .34f);
+                line.startWidth = branch == 0 ? Mathf.Max(.20f, footprint) : Mathf.Max(.10f, footprint * .67f);
+                line.endWidth = branch == 0 ? Mathf.Max(.12f, footprint * .75f) : Mathf.Max(.052f, footprint * .38f);
             }
             testStarted[group] = Clock;
             testPositions[group] = main[12];
@@ -293,6 +299,7 @@ namespace PirateSlop
 
         void ClearTestLightning()
         {
+            SkyFlash = 0;
             if (!testPrepared) return;
             for (int group = 0; group < TestLightningGroups; group++)
             {

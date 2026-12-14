@@ -31,7 +31,7 @@ namespace PirateSlop.World
             layout.Points.Add(new WorldPoint {
                 Id = "main_event/" + ring + (index + 1), Tag = Tag, TypeId = kind.ToString(), Rule = (int)kind,
                 Position = new Vector3(Mathf.Sin(radians) * layout.Radius * radius, layout.SeaLevel, Mathf.Cos(radians) * layout.Radius * radius),
-                Yaw = angle + 180f
+                Yaw = kind == MainOceanEventKind.Kamikaze || kind == MainOceanEventKind.Balance ? 0f : angle + 180f
             });
         }
 
@@ -48,12 +48,16 @@ namespace PirateSlop.World
         {
             var catalog = SessionController.Instance != null ? SessionController.Instance.Config.Loot : null;
             ValidateCatalog(catalog);
+            var scenery = Resources.Load<MainOceanScenery>(MainOceanScenery.ResourcePath);
+            if (scenery == null || scenery.BalanceIsland == null) throw new InvalidOperationException("Missing balance event island.");
             foreach (var point in layout.Points)
-                if (point.Tag == Tag && point.Rule == (int)MainOceanEventKind.Kamikaze)
-                {
-                    var island = UnityEngine.Object.Instantiate(catalog.KamikazeIslandPrefab, point.Position, Quaternion.Euler(0, point.Yaw, 0), parent);
-                    island.name = "MainKamikazeIsland";
-                }
+            {
+                if (point.Tag != Tag) continue;
+                bool ring = point.Rule == (int)MainOceanEventKind.Kamikaze;
+                if (!ring && point.Rule != (int)MainOceanEventKind.Balance) continue;
+                var island = UnityEngine.Object.Instantiate(ring ? catalog.KamikazeIslandPrefab : scenery.BalanceIsland, point.Position, Quaternion.identity, parent);
+                island.name = ring ? "MainKamikazeIsland" : "MainBalanceIsland";
+            }
         }
 
         public static Vector2Int RewardItemTypes(Vector3 position)

@@ -10080,9 +10080,14 @@
 
 | Файл | Краткое описание |
 | --- | --- |
+| [Assets/Models/World/CoastalEnvironment/Beacon.fbx](<../../Assets/Models/World/CoastalEnvironment/Beacon.fbx>) | Модель / анимации FBX; Мир, острова и океан |
+| [Assets/Models/World/CoastalEnvironment/BrokenProw.asset](<../../Assets/Models/World/CoastalEnvironment/BrokenProw.asset>) | Настройки или данные Unity; Мир, острова и океан |
+| [Assets/Models/World/CoastalEnvironment/BrokenTower.fbx](<../../Assets/Models/World/CoastalEnvironment/BrokenTower.fbx>) | Модель / анимации FBX; Мир, острова и океан |
 | [Assets/Models/World/CoastalEnvironment/Bush_LOD0.fbx](<../../Assets/Models/World/CoastalEnvironment/Bush_LOD0.fbx>) | Модель / анимации FBX |
 | [Assets/Models/World/CoastalEnvironment/Bush_LOD1.fbx](<../../Assets/Models/World/CoastalEnvironment/Bush_LOD1.fbx>) | Модель / анимации FBX |
 | [Assets/Models/World/CoastalEnvironment/Bush_LOD2.fbx](<../../Assets/Models/World/CoastalEnvironment/Bush_LOD2.fbx>) | Модель / анимации FBX |
+| [Assets/Models/World/CoastalEnvironment/CapsizedHull.asset](<../../Assets/Models/World/CoastalEnvironment/CapsizedHull.asset>) | Настройки или данные Unity; Мир, острова и океан |
+| [Assets/Models/World/CoastalEnvironment/Castaway.fbx](<../../Assets/Models/World/CoastalEnvironment/Castaway.fbx>) | Модель / анимации FBX; Мир, острова и океан |
 | [Assets/Models/World/CoastalEnvironment/CliffWallA_COL.fbx](<../../Assets/Models/World/CoastalEnvironment/CliffWallA_COL.fbx>) | Модель / анимации FBX; Мир, острова и океан |
 | [Assets/Models/World/CoastalEnvironment/CliffWallA_Collision.asset](<../../Assets/Models/World/CoastalEnvironment/CliffWallA_Collision.asset>) | Настройки или данные Unity; Мир, острова и океан |
 | [Assets/Models/World/CoastalEnvironment/CliffWallA_LOD0.fbx](<../../Assets/Models/World/CoastalEnvironment/CliffWallA_LOD0.fbx>) | Модель / анимации FBX |
@@ -10113,12 +10118,24 @@
 | [Assets/Models/World/CoastalEnvironment/Palm_LOD0.fbx](<../../Assets/Models/World/CoastalEnvironment/Palm_LOD0.fbx>) | Модель / анимации FBX |
 | [Assets/Models/World/CoastalEnvironment/Palm_LOD1.fbx](<../../Assets/Models/World/CoastalEnvironment/Palm_LOD1.fbx>) | Модель / анимации FBX |
 | [Assets/Models/World/CoastalEnvironment/Palm_LOD2.fbx](<../../Assets/Models/World/CoastalEnvironment/Palm_LOD2.fbx>) | Модель / анимации FBX |
+| [Assets/Models/World/CoastalEnvironment/Reef_JaggedBack_Collision.asset](<../../Assets/Models/World/CoastalEnvironment/Reef_JaggedBack_Collision.asset>) | Настройки или данные Unity; Мир, острова и океан |
+| [Assets/Models/World/CoastalEnvironment/Reef_JaggedBack_LOD0.fbx](<../../Assets/Models/World/CoastalEnvironment/Reef_JaggedBack_LOD0.fbx>) | Модель / анимации FBX; Мир, острова и океан |
+| [Assets/Models/World/CoastalEnvironment/Reef_JaggedBack_LOD1.fbx](<../../Assets/Models/World/CoastalEnvironment/Reef_JaggedBack_LOD1.fbx>) | Модель / анимации FBX; Мир, острова и океан |
+| [Assets/Models/World/CoastalEnvironment/Reef_JaggedBack_LOD2.fbx](<../../Assets/Models/World/CoastalEnvironment/Reef_JaggedBack_LOD2.fbx>) | Модель / анимации FBX; Мир, острова и океан |
+| [Assets/Models/World/CoastalEnvironment/Reef_LeaningTwins_Collision.asset](<../../Assets/Models/World/CoastalEnvironment/Reef_LeaningTwins_Collision.asset>) | Настройки или данные Unity; Мир, острова и океан |
+| [Assets/Models/World/CoastalEnvironment/Reef_LeaningTwins_LOD0.fbx](<../../Assets/Models/World/CoastalEnvironment/Reef_LeaningTwins_LOD0.fbx>) | Модель / анимации FBX; Мир, острова и океан |
+| [Assets/Models/World/CoastalEnvironment/Reef_LeaningTwins_LOD1.fbx](<../../Assets/Models/World/CoastalEnvironment/Reef_LeaningTwins_LOD1.fbx>) | Модель / анимации FBX; Мир, острова и океан |
+| [Assets/Models/World/CoastalEnvironment/Reef_LeaningTwins_LOD2.fbx](<../../Assets/Models/World/CoastalEnvironment/Reef_LeaningTwins_LOD2.fbx>) | Модель / анимации FBX; Мир, острова и океан |
 | [Assets/Models/World/CoastalEnvironment/Reef_Moai_A_COL.fbx](<../../Assets/Models/World/CoastalEnvironment/Reef_Moai_A_COL.fbx>) | Модель / анимации FBX; Мир, острова и океан |
 | [Assets/Models/World/CoastalEnvironment/Reef_Moai_A_Collision.asset](<../../Assets/Models/World/CoastalEnvironment/Reef_Moai_A_Collision.asset>) | Настройки или данные Unity; Мир, острова и океан |
 | [Assets/Models/World/CoastalEnvironment/Reef_Moai_A_LOD0.fbx](<../../Assets/Models/World/CoastalEnvironment/Reef_Moai_A_LOD0.fbx>) | Модель / анимации FBX |
 | [Assets/Models/World/CoastalEnvironment/Reef_Moai_A_LOD1.fbx](<../../Assets/Models/World/CoastalEnvironment/Reef_Moai_A_LOD1.fbx>) | Модель / анимации FBX |
 | [Assets/Models/World/CoastalEnvironment/Reef_Moai_A_LOD2.fbx](<../../Assets/Models/World/CoastalEnvironment/Reef_Moai_A_LOD2.fbx>) | Модель / анимации FBX |
 | [Assets/Models/World/CoastalEnvironment/Reef_Moai_A_Sand.asset](<../../Assets/Models/World/CoastalEnvironment/Reef_Moai_A_Sand.asset>) | Настройки или данные Unity |
+| [Assets/Models/World/CoastalEnvironment/Reef_Sailfin_Collision.asset](<../../Assets/Models/World/CoastalEnvironment/Reef_Sailfin_Collision.asset>) | Настройки или данные Unity; Мир, острова и океан |
+| [Assets/Models/World/CoastalEnvironment/Reef_Sailfin_LOD0.fbx](<../../Assets/Models/World/CoastalEnvironment/Reef_Sailfin_LOD0.fbx>) | Модель / анимации FBX; Мир, острова и океан |
+| [Assets/Models/World/CoastalEnvironment/Reef_Sailfin_LOD1.fbx](<../../Assets/Models/World/CoastalEnvironment/Reef_Sailfin_LOD1.fbx>) | Модель / анимации FBX; Мир, острова и океан |
+| [Assets/Models/World/CoastalEnvironment/Reef_Sailfin_LOD2.fbx](<../../Assets/Models/World/CoastalEnvironment/Reef_Sailfin_LOD2.fbx>) | Модель / анимации FBX; Мир, острова и океан |
 | [Assets/Models/World/CoastalEnvironment/Reef_ShallowField_A_COL.fbx](<../../Assets/Models/World/CoastalEnvironment/Reef_ShallowField_A_COL.fbx>) | Модель / анимации FBX; Мир, острова и океан |
 | [Assets/Models/World/CoastalEnvironment/Reef_ShallowField_A_Collision.asset](<../../Assets/Models/World/CoastalEnvironment/Reef_ShallowField_A_Collision.asset>) | Настройки или данные Unity; Мир, острова и океан |
 | [Assets/Models/World/CoastalEnvironment/Reef_ShallowField_A_LOD0.fbx](<../../Assets/Models/World/CoastalEnvironment/Reef_ShallowField_A_LOD0.fbx>) | Модель / анимации FBX |
@@ -10143,6 +10160,10 @@
 | [Assets/Models/World/CoastalEnvironment/Reef_Spires_C_LOD1.fbx](<../../Assets/Models/World/CoastalEnvironment/Reef_Spires_C_LOD1.fbx>) | Модель / анимации FBX |
 | [Assets/Models/World/CoastalEnvironment/Reef_Spires_C_LOD2.fbx](<../../Assets/Models/World/CoastalEnvironment/Reef_Spires_C_LOD2.fbx>) | Модель / анимации FBX |
 | [Assets/Models/World/CoastalEnvironment/Reef_Spires_C_Sand.asset](<../../Assets/Models/World/CoastalEnvironment/Reef_Spires_C_Sand.asset>) | Настройки или данные Unity |
+| [Assets/Models/World/CoastalEnvironment/Reef_SplitCrown_Collision.asset](<../../Assets/Models/World/CoastalEnvironment/Reef_SplitCrown_Collision.asset>) | Настройки или данные Unity; Мир, острова и океан |
+| [Assets/Models/World/CoastalEnvironment/Reef_SplitCrown_LOD0.fbx](<../../Assets/Models/World/CoastalEnvironment/Reef_SplitCrown_LOD0.fbx>) | Модель / анимации FBX; Мир, острова и океан |
+| [Assets/Models/World/CoastalEnvironment/Reef_SplitCrown_LOD1.fbx](<../../Assets/Models/World/CoastalEnvironment/Reef_SplitCrown_LOD1.fbx>) | Модель / анимации FBX; Мир, острова и океан |
+| [Assets/Models/World/CoastalEnvironment/Reef_SplitCrown_LOD2.fbx](<../../Assets/Models/World/CoastalEnvironment/Reef_SplitCrown_LOD2.fbx>) | Модель / анимации FBX; Мир, острова и океан |
 | [Assets/Models/World/CoastalEnvironment/RockLarge_COL.fbx](<../../Assets/Models/World/CoastalEnvironment/RockLarge_COL.fbx>) | Модель / анимации FBX; Мир, острова и океан |
 | [Assets/Models/World/CoastalEnvironment/RockLarge_Collision.asset](<../../Assets/Models/World/CoastalEnvironment/RockLarge_Collision.asset>) | Настройки или данные Unity; Мир, острова и океан |
 | [Assets/Models/World/CoastalEnvironment/RockLarge_LOD0.fbx](<../../Assets/Models/World/CoastalEnvironment/RockLarge_LOD0.fbx>) | Модель / анимации FBX |
@@ -10273,11 +10294,21 @@
 
 | Файл | Краткое описание |
 | --- | --- |
+| [Assets/Models/World/MainOceanHorizon/Reef_BrokenGate.asset](<../../Assets/Models/World/MainOceanHorizon/Reef_BrokenGate.asset>) | Настройки или данные Unity; Мир, острова и океан |
+| [Assets/Models/World/MainOceanHorizon/Reef_Castaway.asset](<../../Assets/Models/World/MainOceanHorizon/Reef_Castaway.asset>) | Настройки или данные Unity; Мир, острова и океан |
+| [Assets/Models/World/MainOceanHorizon/Reef_Graveyard.asset](<../../Assets/Models/World/MainOceanHorizon/Reef_Graveyard.asset>) | Настройки или данные Unity; Мир, острова и океан |
+| [Assets/Models/World/MainOceanHorizon/Reef_JaggedBack.asset](<../../Assets/Models/World/MainOceanHorizon/Reef_JaggedBack.asset>) | Настройки или данные Unity; Мир, острова и океан |
+| [Assets/Models/World/MainOceanHorizon/Reef_LeaningTwins.asset](<../../Assets/Models/World/MainOceanHorizon/Reef_LeaningTwins.asset>) | Настройки или данные Unity; Мир, острова и океан |
+| [Assets/Models/World/MainOceanHorizon/Reef_Light.asset](<../../Assets/Models/World/MainOceanHorizon/Reef_Light.asset>) | Настройки или данные Unity; Мир, острова и океан |
 | [Assets/Models/World/MainOceanHorizon/Reef_Moai_A.asset](<../../Assets/Models/World/MainOceanHorizon/Reef_Moai_A.asset>) | Настройки или данные Unity; Мир, острова и океан |
+| [Assets/Models/World/MainOceanHorizon/Reef_Prow.asset](<../../Assets/Models/World/MainOceanHorizon/Reef_Prow.asset>) | Настройки или данные Unity; Мир, острова и океан |
+| [Assets/Models/World/MainOceanHorizon/Reef_Sailfin.asset](<../../Assets/Models/World/MainOceanHorizon/Reef_Sailfin.asset>) | Настройки или данные Unity; Мир, острова и океан |
 | [Assets/Models/World/MainOceanHorizon/Reef_ShallowField_A.asset](<../../Assets/Models/World/MainOceanHorizon/Reef_ShallowField_A.asset>) | Настройки или данные Unity; Мир, острова и океан |
 | [Assets/Models/World/MainOceanHorizon/Reef_Spires_A.asset](<../../Assets/Models/World/MainOceanHorizon/Reef_Spires_A.asset>) | Настройки или данные Unity; Мир, острова и океан |
 | [Assets/Models/World/MainOceanHorizon/Reef_Spires_B.asset](<../../Assets/Models/World/MainOceanHorizon/Reef_Spires_B.asset>) | Настройки или данные Unity; Мир, острова и океан |
 | [Assets/Models/World/MainOceanHorizon/Reef_Spires_C.asset](<../../Assets/Models/World/MainOceanHorizon/Reef_Spires_C.asset>) | Настройки или данные Unity; Мир, острова и океан |
+| [Assets/Models/World/MainOceanHorizon/Reef_SplitCrown.asset](<../../Assets/Models/World/MainOceanHorizon/Reef_SplitCrown.asset>) | Настройки или данные Unity; Мир, острова и океан |
+| [Assets/Models/World/MainOceanHorizon/Reef_Watch.asset](<../../Assets/Models/World/MainOceanHorizon/Reef_Watch.asset>) | Настройки или данные Unity; Мир, острова и океан |
 | [Assets/Models/World/MainOceanHorizon/SeaArch_Huge_A.asset](<../../Assets/Models/World/MainOceanHorizon/SeaArch_Huge_A.asset>) | Настройки или данные Unity; Мир, острова и океан |
 | [Assets/Models/World/MainOceanHorizon/Sea_Lagoon_Cave.asset](<../../Assets/Models/World/MainOceanHorizon/Sea_Lagoon_Cave.asset>) | Настройки или данные Unity; Мир, острова и океан |
 | [Assets/Models/World/MainOceanHorizon/SmallSandyIsland.asset](<../../Assets/Models/World/MainOceanHorizon/SmallSandyIsland.asset>) | Настройки или данные Unity; Мир, острова и океан |

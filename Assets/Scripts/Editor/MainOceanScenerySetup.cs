@@ -12,36 +12,36 @@ namespace PirateSlop.Editor
     public static class MainOceanScenerySetup
     {
         const string Path = "Assets/Resources/MainOcean/Scenery.prefab";
-        static readonly string[] Names = { "Sea_Lagoon_Cave", "Reef_Moai_A", "Reef_Spires_A", "Reef_Spires_B", "Reef_Spires_C", "SeaArch_Huge_A", "Reef_ShallowField_A", "SmallSandyIsland", "TwoLandingIsland" };
+        static readonly string[] Names = { "Sea_Lagoon_Cave", "Reef_Moai_A", "Reef_Spires_A", "Reef_Spires_B", "Reef_Spires_C", "SeaArch_Huge_A", "Reef_ShallowField_A" };
+        internal static readonly string[] Landmarks = { "Reef_Light", "Reef_Watch", "Reef_Castaway", "Reef_Graveyard", "Reef_Prow", "Reef_BrokenGate" };
+        const string BalancePath = "Assets/Prefabs/World/SandyIslands/BalanceSandyIsland.prefab";
 
         [MenuItem("PirateSlop/World/Prepare Main Ocean Scenery")]
         public static void Prepare()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Stop Play Mode before preparing scenery.");
-            var gallery = Resources.Load<EnvironmentTestGallery>(EnvironmentTestGallery.ResourcePath);
-            if (gallery == null) throw new InvalidOperationException("The environment test gallery is missing.");
+            var balance = AssetDatabase.LoadAssetAtPath<GameObject>(BalancePath);
+            if (balance == null) throw new InvalidOperationException("Missing " + BalancePath);
             var entries = new List<MainOceanScenery.Asset>();
             var versions = new List<string>();
             Directory.CreateDirectory("Assets/Models/World/MainOceanHorizon");
             AssetDatabase.Refresh();
-            foreach (string name in Names)
+            versions.Add(AssetDatabase.GetAssetDependencyHash(BalancePath).ToString());
+            foreach (string name in Names.Concat(CoastalEnvironmentSetup.Headlands).Concat(Landmarks))
             {
-                var sample = gallery.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == name && t.GetComponentInChildren<Renderer>(true) != null);
-                if (sample == null) throw new InvalidOperationException("Scenery must come from the current test gallery: " + name);
-                string source = PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(sample.gameObject);
-                string expected = (name.EndsWith("Island", StringComparison.Ordinal) ? "Assets/Prefabs/World/SandyIslands/" : "Assets/Prefabs/Environment/") + name + ".prefab";
-                if (source != expected) throw new InvalidOperationException("Unexpected scenery source: " + source);
+                string source = "Assets/Prefabs/Environment/" + name + ".prefab";
                 var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(source);
+                if (prefab == null) throw new InvalidOperationException("Missing ocean scenery " + source);
                 float radius = Radius(prefab);
-                bool island = name.EndsWith("Island", StringComparison.Ordinal);
-                if (!island && prefab.GetComponentInChildren<CoastalRockVisual>(true) == null)
+                if (prefab.GetComponentInChildren<CoastalRockVisual>(true) == null)
                     throw new InvalidOperationException("Modern coastal visuals are missing: " + name);
-                float minScale = island ? 1f : name == "Reef_Spires_A" ? .78f : .88f;
-                float maxScale = island ? 1f : name == "Reef_Spires_A" ? 1.28f : 1.16f;
+                bool fixedSize = Landmarks.Contains(name);
+                float minScale = fixedSize ? 1f : name.StartsWith("Sea_", StringComparison.Ordinal) ? .9f : .76f;
+                float maxScale = fixedSize ? 1f : 1.18f;
                 entries.Add(new MainOceanScenery.Asset { Key = name, Prefab = prefab, Radius = radius, MinScale = minScale, MaxScale = maxScale });
                 versions.Add(name + ":" + radius.ToString("R", CultureInfo.InvariantCulture) + ":" + minScale.ToString("R", CultureInfo.InvariantCulture) + ":" + maxScale.ToString("R", CultureInfo.InvariantCulture) + ":" + AssetDatabase.GetAssetDependencyHash(source));
             }
-            string revision = WorldLayout.Hash("main-scenery-2|" + DistantSceneryBaker.Revision + "|" + string.Join("|", versions));
+            string revision = WorldLayout.Hash("main-headlands-4|" + DistantSceneryBaker.Revision + "|" + string.Join("|", versions));
             var existing = AssetDatabase.LoadAssetAtPath<MainOceanScenery>(Path);
             if (existing != null && existing.Revision == revision) return;
             foreach (var entry in entries)
@@ -57,6 +57,15 @@ namespace PirateSlop.Editor
             try
             {
                 var catalog = root.GetComponent<MainOceanScenery>() ?? root.AddComponent<MainOceanScenery>();
+                catalog.BalanceIsland = balance;
+                MeshRenderer Plant(string name) => AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/World/StarterIsland/" + name + ".prefab")
+                    .GetComponentsInChildren<MeshRenderer>().Last(renderer => renderer.enabled);
+                var bush = Plant("Bush");
+                catalog.Bush = bush.GetComponent<MeshFilter>().sharedMesh;
+                catalog.Fern = Plant("Fern").GetComponent<MeshFilter>().sharedMesh;
+                catalog.Greenery = bush.sharedMaterial;
+                catalog.Plank = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Models/Repair/SM_RepairPlank_1.fbx").GetComponentInChildren<MeshFilter>().sharedMesh;
+                catalog.Driftwood = AssetDatabase.LoadAssetAtPath<Material>("Assets/Materials/CoastalEnvironment/Driftwood.mat");
                 catalog.Assets = entries.ToArray(); catalog.Revision = revision;
                 PrefabUtility.SaveAsPrefabAsset(root, Path);
             }

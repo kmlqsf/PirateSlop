@@ -6,6 +6,55 @@
 
 Автоматический каталог. Описания обозначают тип файла и известную тему, а не подтверждение использования в игре.
 
+## Captures
+
+| Файл | Краткое описание |
+| --- | --- |
+| [Captures/brass-hud-1280x800-day.png](<../../Captures/brass-hud-1280x800-day.png>) | Изображение / текстура |
+| [Captures/brass-hud-1280x800-night.png](<../../Captures/brass-hud-1280x800-night.png>) | Изображение / текстура |
+| [Captures/brass-hud-1280x800-rope-active-1.png](<../../Captures/brass-hud-1280x800-rope-active-1.png>) | Изображение / текстура |
+| [Captures/brass-hud-1280x800-rope-active.png](<../../Captures/brass-hud-1280x800-rope-active.png>) | Изображение / текстура |
+| [Captures/brass-hud-1920x1080-English-edge.png](<../../Captures/brass-hud-1920x1080-English-edge.png>) | Изображение / текстура |
+| [Captures/brass-hud-1920x1080-English.png](<../../Captures/brass-hud-1920x1080-English.png>) | Изображение / текстура |
+| [Captures/brass-hud-1920x1080-underwater.png](<../../Captures/brass-hud-1920x1080-underwater.png>) | Изображение / текстура |
+| [Captures/brass-hud-bell.png](<../../Captures/brass-hud-bell.png>) | Изображение / текстура |
+| [Captures/brass-hud-chest-before.png](<../../Captures/brass-hud-chest-before.png>) | Изображение / текстура |
+| [Captures/brass-hud-chest-full-ammo.png](<../../Captures/brass-hud-chest-full-ammo.png>) | Изображение / текстура |
+| [Captures/brass-hud-chest-hover.png](<../../Captures/brass-hud-chest-hover.png>) | Изображение / текстура |
+| [Captures/brass-hud-chest-swap.png](<../../Captures/brass-hud-chest-swap.png>) | Изображение / текстура |
+| [Captures/brass-hud-chest.png](<../../Captures/brass-hud-chest.png>) | Изображение / текстура |
+| [Captures/brass-hud-dispenser-held.png](<../../Captures/brass-hud-dispenser-held.png>) | Изображение / текстура |
+| [Captures/brass-hud-dispenser-inboard.png](<../../Captures/brass-hud-dispenser-inboard.png>) | Изображение / текстура |
+| [Captures/brass-hud-dispenser.png](<../../Captures/brass-hud-dispenser.png>) | Изображение / текстура |
+| [Captures/brass-hud-item-bottles.png](<../../Captures/brass-hud-item-bottles.png>) | Изображение / текстура |
+| [Captures/brass-hud-item-fog.png](<../../Captures/brass-hud-item-fog.png>) | Изображение / текстура |
+| [Captures/brass-hud-loaded.png](<../../Captures/brass-hud-loaded.png>) | Изображение / текстура |
+| [Captures/brass-hud-muzzle-deck.png](<../../Captures/brass-hud-muzzle-deck.png>) | Изображение / текстура |
+| [Captures/brass-hud-muzzle-verified.png](<../../Captures/brass-hud-muzzle-verified.png>) | Изображение / текстура |
+| [Captures/brass-hud-muzzle.png](<../../Captures/brass-hud-muzzle.png>) | Изображение / текстура |
+| [Captures/brass-hud-pickup-priority.png](<../../Captures/brass-hud-pickup-priority.png>) | Изображение / текстура |
+| [Captures/brass-hud-push-ship.png](<../../Captures/brass-hud-push-ship.png>) | Изображение / текстура |
+| [Captures/brass-hud-respawn-English.png](<../../Captures/brass-hud-respawn-English.png>) | Изображение / текстура |
+| [Captures/brass-hud-respawn-before.png](<../../Captures/brass-hud-respawn-before.png>) | Изображение / текстура |
+| [Captures/brass-hud-respawn-requested.png](<../../Captures/brass-hud-respawn-requested.png>) | Изображение / текстура |
+| [Captures/brass-hud-runtime-deck.png](<../../Captures/brass-hud-runtime-deck.png>) | Изображение / текстура |
+| [Captures/brass-hud-runtime-full-ammo.png](<../../Captures/brass-hud-runtime-full-ammo.png>) | Изображение / текстура |
+| [Captures/brass-hud-runtime-reference.png](<../../Captures/brass-hud-runtime-reference.png>) | Изображение / текстура |
+| [Captures/brass-hud-runtime-rope.png](<../../Captures/brass-hud-runtime-rope.png>) | Изображение / текстура |
+| [Captures/brass-hud-runtime-sinking.png](<../../Captures/brass-hud-runtime-sinking.png>) | Изображение / текстура |
+| [Captures/brass-hud-ship-countdown.png](<../../Captures/brass-hud-ship-countdown.png>) | Изображение / текстура |
+| [Captures/brass-hud-ship-dry.png](<../../Captures/brass-hud-ship-dry.png>) | Изображение / текстура |
+| [Captures/brass-hud-ship-water.png](<../../Captures/brass-hud-ship-water.png>) | Изображение / текстура |
+| [Captures/brass-hud-shot-by-dice-verified.png](<../../Captures/brass-hud-shot-by-dice-verified.png>) | Изображение / текстура |
+| [Captures/brass-hud-shot-by-dice.png](<../../Captures/brass-hud-shot-by-dice.png>) | Изображение / текстура |
+| [Captures/brass-hud-shot-pickup.png](<../../Captures/brass-hud-shot-pickup.png>) | Изображение / текстура |
+| [Captures/brass-hud-shot-target.png](<../../Captures/brass-hud-shot-target.png>) | Изображение / текстура |
+| [Captures/brass-hud-smoke.png](<../../Captures/brass-hud-smoke.png>) | Изображение / текстура |
+| [Captures/brass-hud-spyglass-entry.png](<../../Captures/brass-hud-spyglass-entry.png>) | Изображение / текстура |
+| [Captures/brass-hud-spyglass.png](<../../Captures/brass-hud-spyglass.png>) | Изображение / текстура |
+| [Captures/brass-hud-swim-entry.png](<../../Captures/brass-hud-swim-entry.png>) | Изображение / текстура |
+| [Captures/brass-hud-swim-low-air.png](<../../Captures/brass-hud-swim-low-air.png>) | Изображение / текстура |
+
 ## Captures/IslandBalanceReview
 
 | Файл | Краткое описание |

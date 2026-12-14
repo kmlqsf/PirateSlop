@@ -15,6 +15,7 @@ namespace PirateSlop.Editor
         const string Gallery = "Assets/Resources/EnvironmentTest/Gallery.prefab";
         const float GalleryGap = 30f;
         static readonly string[] Environment = { "Sea_Lagoon_Cave", "Reef_Moai_A", "Reef_Spires_A", "Reef_Spires_B", "Reef_Spires_C", "SeaArch_Huge_A", "Reef_ShallowField_A" };
+        internal static readonly string[] Headlands = { "Reef_SplitCrown", "Reef_Sailfin", "Reef_LeaningTwins", "Reef_JaggedBack" };
         static readonly string[] Starter = { "RockLarge", "RockMedium", "CliffWallA", "CliffWallB", "CliffWallC", "Palm", "PalmBent", "PalmYoung", "Bush", "Fern" };
 
         public static bool IsPrepared => Environment.All(n => AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Environment/" + n + ".prefab")?.GetComponentInChildren<CoastalRockVisual>(true) != null);
@@ -22,18 +23,24 @@ namespace PirateSlop.Editor
         [MenuItem("PirateSlop/Art/Apply Coastal Environment C")]
         public static void Apply() => ApplyModels(Environment.Concat(Starter).ToArray());
 
-        public static void ApplyModels(params string[] names)
+        public static void ApplyModels(params string[] names) => Import(false, names);
+
+        public static void ImportHeadlands(params string[] names) => Import(true, names);
+
+        static void Import(bool headlands, string[] names)
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Stop Play Mode before updating environment art.");
-            if (names.Length == 0 || names.Any(n => !Environment.Contains(n) && !Starter.Contains(n))) throw new ArgumentException("Unknown coastal model.");
+            if (names.Length == 0 || names.Any(n => headlands ? !Headlands.Contains(n) : !Environment.Contains(n) && !Starter.Contains(n))) throw new ArgumentException("Unknown coastal model.");
             foreach (var name in names.Where(IsRock)) PrepareCollisionSource(name);
             Directory.CreateDirectory(Materials);
             AssetDatabase.Refresh();
-            var materials = PrepareMaterials();
+            var materials = headlands ? new Dictionary<string, Material>() : PrepareMaterials();
             foreach (var name in names.Distinct())
             {
-                string path = (Environment.Contains(name) ? "Assets/Prefabs/Environment/" : "Assets/Prefabs/World/StarterIsland/") + name + ".prefab";
-                var root = PrefabUtility.LoadPrefabContents(path);
+                string path = PrefabPath(name);
+                bool existing = File.Exists(path);
+                if (!headlands && !existing) throw new InvalidOperationException("Missing source " + path);
+                var root = existing ? PrefabUtility.LoadPrefabContents(path) : new GameObject(name) { layer = LayerMask.NameToLayer("WorldStatic") };
                 try
                 {
                     var oldVisual = root.transform.Find("CoastalVisual");
@@ -72,7 +79,12 @@ namespace PirateSlop.Editor
                             {
                                 if (m == null) throw new InvalidOperationException(modelPath + " has a null material.");
                                 string key = m.name.Split('.')[0];
-                                if (!materials.TryGetValue(key, out var material)) throw new InvalidOperationException("Unknown coastal material " + m.name);
+                                if (headlands && !materials.ContainsKey(key))
+                                {
+                                    var asset = key == "TripoArch_NativePalm" ? "CoastalPalm" : key == "TripoArch_NativeFern" ? "CoastalFern" : key;
+                                    materials[key] = AssetDatabase.LoadAssetAtPath<Material>(Materials + "/" + asset + ".mat");
+                                }
+                                if (!materials.TryGetValue(key, out var material) || material == null) throw new InvalidOperationException("Unknown coastal material " + m.name);
                                 return material;
                             }).ToArray();
                             renderer.shadowCastingMode = level == 2 ? UnityEngine.Rendering.ShadowCastingMode.Off : UnityEngine.Rendering.ShadowCastingMode.On;
@@ -90,18 +102,25 @@ namespace PirateSlop.Editor
                     if (IsRock(name)) SeagullSetup.BuildPerches(visual);
                     PrefabUtility.SaveAsPrefabAsset(root, path);
                 }
-                finally { PrefabUtility.UnloadPrefabContents(root); }
+                finally
+                {
+                    if (existing) PrefabUtility.UnloadPrefabContents(root);
+                    else UnityEngine.Object.DestroyImmediate(root);
+                }
             }
-            var profile = AssetDatabase.LoadAssetAtPath<WorldProfile>("Assets/Settings/World/DefaultWorld.asset");
-            profile.TerrainMaterial = materials["CoastalTerrain"];
-            EditorUtility.SetDirty(profile);
+            if (!headlands)
+            {
+                var profile = AssetDatabase.LoadAssetAtPath<WorldProfile>("Assets/Settings/World/DefaultWorld.asset");
+                profile.TerrainMaterial = materials["CoastalTerrain"];
+                EditorUtility.SetDirty(profile);
+            }
             foreach (var name in names.Distinct())
             {
                 var importer = (ModelImporter)AssetImporter.GetAtPath(Models + "/" + name + "_LOD0.fbx");
                 importer.isReadable = false;
                 importer.SaveAndReimport();
             }
-            RefreshCatalogVersions();
+            if (!headlands) RefreshCatalogVersions();
         }
 
         static bool IsRock(string name) => !name.StartsWith("Palm", StringComparison.Ordinal) && name != "Bush" && name != "Fern";
@@ -440,7 +459,7 @@ namespace PirateSlop.Editor
             return WorldLayout.Hash("CoastalEnvironmentCRow30|" + string.Join("|", Environment.Concat(Starter).Select(n => AssetDatabase.GetAssetDependencyHash(PrefabPath(n)).ToString())) + "|SandyIslands|" + SandyIslandTestSetup.Revision);
         }
 
-        static string PrefabPath(string name) => (Environment.Contains(name) ? "Assets/Prefabs/Environment/" : "Assets/Prefabs/World/StarterIsland/") + name + ".prefab";
+        static string PrefabPath(string name) => (Environment.Contains(name) || Headlands.Contains(name) ? "Assets/Prefabs/Environment/" : "Assets/Prefabs/World/StarterIsland/") + name + ".prefab";
 
         [MenuItem("PirateSlop/Art/Arrange Coastal Test Gallery")]
         public static void ArrangeTestGallery()

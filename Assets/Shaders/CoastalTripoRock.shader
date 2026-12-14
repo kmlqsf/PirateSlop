@@ -254,8 +254,8 @@ Shader "PirateSlop/CoastalTripoRock"
             if (_HorizonNearFade > .5)
             {
                 float distance = length(input.positionWS - GetCameraPositionWS());
-                half3 tint = lerp(_WorldHorizonStone.rgb, _WorldHorizonHaze.rgb, 1 - exp(-distance / 3400));
-                outColor.rgb = lerp(outColor.rgb, tint, smoothstep(500, 950, distance));
+                half3 tint = lerp(_WorldHorizonStone.rgb, _WorldHorizonHaze.rgb, 1 - exp(-distance / 2880));
+                outColor.rgb = lerp(outColor.rgb, tint, lerp(smoothstep(165, 950, distance), smoothstep(555, 950, distance), .61));
             }
             outColor.rgb = MixFog(outColor.rgb, data.fogCoord);
             #if defined(_WRITE_RENDERING_LAYERS)

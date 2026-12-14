@@ -83,8 +83,9 @@ namespace PirateSlop.World
             }
             float night = TestSkyDayNight.Active != null ? Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.58f, 1f, TestSkyDayNight.Active.CurrentBlend)) : 0f;
             properties ??= new MaterialPropertyBlock();
-            var stone = Color.Lerp(new Color(.24f, .31f, .33f), new Color(.018f, .026f, .04f), night);
-            var haze = Color.Lerp(new Color(.58f, .7f, .76f), new Color(.045f, .065f, .10f), night);
+            float light = Shader.GetGlobalVector("_MainOceanSurf").z;
+            var stone = Color.Lerp(Color.Lerp(new Color(.24f, .31f, .33f), new Color(.21f, .335f, .405f), light), new Color(.018f, .026f, .04f), night);
+            var haze = Color.Lerp(Color.Lerp(new Color(.58f, .7f, .76f), new Color(.74f, .83f, .855f), light), new Color(.045f, .065f, .10f), night);
             properties.SetColor("_Stone", stone);
             properties.SetColor("_Haze", haze);
             Shader.SetGlobalColor("_WorldHorizonStone", stone.linear);

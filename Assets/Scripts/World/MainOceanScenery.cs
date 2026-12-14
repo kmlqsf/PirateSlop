@@ -17,6 +17,9 @@ namespace PirateSlop.World
 
         public const string ResourcePath = "MainOcean/Scenery";
         public const string Tag = "main_ocean_scenery";
+        public GameObject BalanceIsland;
+        public Mesh Bush, Fern, Plank;
+        public Material Greenery, Driftwood;
         public string Revision;
         public Asset[] Assets = Array.Empty<Asset>();
         public static string CatalogVersion => Resources.Load<MainOceanScenery>(ResourcePath)?.Revision ?? "missing";
@@ -39,10 +42,15 @@ namespace PirateSlop.World
             instance.transform.localPosition = Vector3.zero;
             instance.transform.localRotation = Quaternion.identity;
             instance.transform.localScale = Vector3.one * scale;
+            var root = parent.parent != null ? parent.parent : parent;
+            if (SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null)
+            {
+                var life = root.GetComponent<OffshoreLife>() ?? root.gameObject.AddComponent<OffshoreLife>();
+                life.Register(this, instance.transform, point.TypeId, asset.Radius * scale);
+            }
             DistantSceneryRenderer horizon = null;
             if (asset.HorizonMesh != null)
             {
-                var root = parent.parent != null ? parent.parent : parent;
                 horizon = root.GetComponent<DistantSceneryRenderer>() ?? root.gameObject.AddComponent<DistantSceneryRenderer>();
                 horizon.Add(asset.HorizonMesh, instance.transform.localToWorldMatrix);
             }
@@ -61,7 +69,7 @@ namespace PirateSlop.World
         public static void AddPoints(WorldLayout layout, float offset)
         {
             var catalog = Resources.Load<MainOceanScenery>(ResourcePath);
-            if (catalog == null || catalog.Assets.Length != 9 || string.IsNullOrEmpty(catalog.Revision))
+            if (catalog == null || catalog.BalanceIsland == null || catalog.Assets.Length == 0 || string.IsNullOrEmpty(catalog.Revision))
                 throw new InvalidOperationException("The main ocean scenery catalog is missing.");
             new Builder(layout, catalog, offset).Build();
         }
@@ -149,37 +157,24 @@ namespace PirateSlop.World
 
             public void Build()
             {
-                Landmark("lagoon_west", "Sea_Lagoon_Cave", 260f, .48f, 43f);
-                Landmark("lagoon_east", "Sea_Lagoon_Cave", 90f, .46f, 211f);
-                Landmark("arch_north", "SeaArch_Huge_A", 0f, .48f, 61f);
-                Landmark("arch_east", "SeaArch_Huge_A", 145f, .40f, 134f);
-                Landmark("arch_south", "SeaArch_Huge_A", 310f, .42f, 35f);
-                Landmark("island_palms", "SmallSandyIsland", 46f, .65f, 24f);
-                Landmark("island_south", "SmallSandyIsland", 178f, .75f, 112f);
-                Landmark("island_west", "SmallSandyIsland", 257f, .58f, 267f);
-                Landmark("island_north", "SmallSandyIsland", 105f, .85f, 180f);
-                Landmark("island_cove", "TwoLandingIsland", 197f, .51f, 75f);
-                Ridge("north_teeth", 8f, .77f, 31f, 9, false);
-                Ridge("north_shoal", 31f, .58f, 43f, 7, true);
-                Ridge("east_teeth", 77f, .57f, 27f, 6, false);
-                Ridge("east_shoal", 94f, .71f, 59f, 8, true);
-                Ridge("outer_east", 121f, .83f, 38f, 9, false);
-                Ridge("south_east", 151f, .73f, 24f, 9, false);
-                Ridge("southern_shoal", 170f, .55f, 39f, 5, true);
-                Ridge("outer_south", 207f, .83f, 28f, 9, false);
-                Ridge("west_teeth", 226f, .66f, 53f, 6, false);
-                Ridge("outer_west", 273f, .79f, 42f, 9, false);
-                Ridge("western_shrine", 290f, .64f, 34f, 6, false, true);
-                Ridge("north_west", 342f, .67f, 19f, 9, false);
-                Ridge("inner_north", 20f, .40f, 44f, 4, false);
-                Ridge("inner_east", 101f, .43f, 29f, 4, true);
-                Ridge("inner_south", 157f, .38f, 53f, 4, false);
-                Ridge("inner_west", 235f, .40f, 23f, 4, false, true);
-                Ridge("inner_passage", 310f, .37f, 41f, 4, false);
-                Ridge("final_east", 57f, .28f, 18f, 3, false);
-                Ridge("final_west", 190f, .27f, 48f, 3, false);
-                for (int i = 0; i < 18; i++)
-                    Ridge("edge_" + i, i * 20f + random.Range(-5f, 5f), random.Range(.86f, .925f), random.Range(15f, 75f), 6 + (int)(random.Next() % 4), i % 4 == 0);
+                Landmark("arch", "SeaArch_Huge_A", 0f, .48f, 61f);
+                Landmark("lagoon", "Sea_Lagoon_Cave", 253f, .47f, 40f);
+                Landmark("gate", "Reef_BrokenGate", 148f, .43f, 132f);
+                Landmark("beacon", "Reef_Light", 338f, .635f, 37f);
+                Landmark("watch", "Reef_Watch", 94f, .62f, 112f);
+                Landmark("graveyard", "Reef_Graveyard", 201f, .66f, 51f);
+                Landmark("castaway", "Reef_Castaway", 54f, .80f, 108f);
+                Landmark("bow", "Reef_Prow", 280f, .76f, 27f);
+                Landmark("idol", "Reef_Moai_A", 105f, .36f, 24f);
+
+                for (int i = 0; i < 16; i++)
+                    Ridge("outer_" + i, 22.5f * i + random.Range(-6f, 6f), random.Range(.83f, .92f), 4 + (int)(random.Next() % 3), i);
+                for (int i = 0; i < 11; i++)
+                    Ridge("middle_" + i, 32.73f * i + random.Range(-9f, 9f), random.Range(.55f, .74f), 3 + (int)(random.Next() % 3), i + 2);
+                for (int i = 0; i < 6; i++)
+                    Ridge("inner_" + i, 60f * i + random.Range(3f, 26f), random.Range(.33f, .49f), 3, i + 1);
+                Ridge("final_east", 57f, .28f, 2, 1);
+                Ridge("final_west", 190f, .27f, 2, 3);
             }
 
             void Landmark(string group, string key, float angle, float radius, float yaw)
@@ -193,22 +188,29 @@ namespace PirateSlop.World
                 throw new InvalidOperationException("No safe position for main ocean landmark: " + group);
             }
 
-            void Ridge(string group, float angle, float radius, float yaw, int count, bool shoal, bool shrine = false)
+            static readonly string[][] Profiles =
+            {
+                new[] { "Reef_Sailfin", "Reef_ShallowField_A", "Reef_JaggedBack", "Reef_Spires_A", "Reef_LeaningTwins", "Reef_ShallowField_A" },
+                new[] { "Reef_LeaningTwins", "Reef_JaggedBack", "Reef_ShallowField_A", "Reef_Spires_B", "Reef_Sailfin", "Reef_Spires_A" },
+                new[] { "Reef_SplitCrown", "Reef_Spires_A", "Reef_ShallowField_A", "Reef_JaggedBack", "Reef_Spires_B", "Reef_ShallowField_A" },
+                new[] { "Reef_JaggedBack", "Reef_ShallowField_A", "Reef_Spires_B", "Reef_LeaningTwins", "Reef_ShallowField_A", "Reef_Spires_A" },
+                new[] { "Reef_Spires_C", "Reef_JaggedBack", "Reef_ShallowField_A", "Reef_Spires_A", "Reef_LeaningTwins", "Reef_ShallowField_A" }
+            };
+
+            void Ridge(string group, float angle, float radius, int count, int style)
             {
                 var origin = Polar(angle, radius);
-                var turn = Quaternion.Euler(0, yaw + offset + random.Range(-9f, 9f), 0);
-                bool small = radius >= .60f;
-                float spacing = random.Range(shoal || small ? 74f : 96f, shoal || small ? 108f : 138f);
+                float yaw = angle + offset + random.Range(-54f, 54f);
+                var turn = Quaternion.Euler(0, yaw, 0);
+                var forms = Profiles[style % (radius > .55f ? 4 : 5)];
                 for (int i = 0; i < count; i++)
                 {
-                    string key = shrine && i < 2 ? "Reef_Moai_A" : shoal && i % 2 == 0 ? "Reef_ShallowField_A" :
-                        !small && i == count / 2 ? "Reef_Spires_C" : i % 4 == 0 ? "Reef_Spires_B" : "Reef_Spires_A";
-                    for (int attempt = 0; attempt < 60; attempt++)
+                    for (int attempt = 0; attempt < 24; attempt++)
                     {
-                        float along = (i - (count - 1) * .5f) * spacing + (i % 2 == 0 ? 18f : -18f) + random.Range(-32f, 32f);
-                        var local = new Vector3(random.Range(-48f, 48f) + Mathf.Sin(i * 1.4f) * 35f, 0, along);
-                        if (attempt > 10) local += new Vector3(random.Range(-160f, 160f), 0, random.Range(-80f, 80f));
-                        if (TryPlace(group, key, origin + turn * local, yaw + offset + random.Range(-32f, 32f))) break;
+                        float spread = i == 0 ? 0f : ((i + 1) / 2) * random.Range(98f, 146f) * (i % 2 == 0 ? -1 : 1);
+                        var local = new Vector3(spread, 0, random.Range(-54f, 54f));
+                        if (attempt > 5) local += new Vector3(random.Range(-112f, 112f), 0, random.Range(-146f, 146f));
+                        if (TryPlace(group, forms[i], origin + turn * local, yaw + random.Range(-66f, 66f))) break;
                     }
                 }
             }
