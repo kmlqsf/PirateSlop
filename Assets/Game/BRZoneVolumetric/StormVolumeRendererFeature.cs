@@ -52,17 +52,8 @@ namespace PirateSlop
             var storm = StormVolumeController.Instance;
             if (pass == null || storm == null || !storm.Ready || !storm.RendersCamera(renderingData.cameraData.camera) || renderingData.cameraData.cameraType != CameraType.Game || renderingData.cameraData.renderType != CameraRenderType.Base) return;
             if (!storm.IsMenuPreview && renderingData.cameraData.camera != Camera.main) return;
-            bool smokeInRange = true;
             if (storm.TestCloudWall)
-            {
-                var camera = renderingData.cameraData.camera;
-                var eye = camera.transform.position;
-                var range = TestSmokeVisibilityRange(camera.fieldOfView);
-                float radial = Vector2.Distance(new Vector2(eye.x, eye.z), new Vector2(storm.CurrentCenter.x, storm.CurrentCenter.z));
-                float distance = Mathf.Max(0f, storm.CurrentRadius - radial - 64f);
-                smokeInRange = distance < range.y;
-                material.SetVector("_StormSmokeVisibilityRange", range);
-            }
+                material.SetVector("_StormSmokeVisibilityRange", TestSmokeVisibilityRange(renderingData.cameraData.camera.fieldOfView));
             if (!storm.IsMenuPreview && !storm.TestCloudWall && Shader.GetGlobalFloat("_PirateStormBillows") > .5f && Shader.GetGlobalFloat("_PirateStormVolume3D") < .5f)
             {
                 var eye = renderingData.cameraData.camera.transform.position;
@@ -102,7 +93,6 @@ namespace PirateSlop
                 if (!ready) return;
             }
 #endif
-            if (!smokeInRange) return;
             pass.cloudsVolume = storm.CloudSettings;
             pass.afterTransparentDepth = storm.TestCloudWall;
             pass.colorAdjustments = null;

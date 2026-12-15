@@ -33,6 +33,7 @@ Shader "PirateSlop/CoastalTripoRock"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl"
+        #include "StormHorizon.hlsl"
 
         TEXTURE2D(_BaseMap);
         SAMPLER(sampler_BaseMap);
@@ -256,7 +257,7 @@ Shader "PirateSlop/CoastalTripoRock"
             if (_HorizonNearFade > .5)
             {
                 float distance = length(input.positionWS - GetCameraPositionWS());
-                half3 tint = lerp(_WorldHorizonStone.rgb, _WorldHorizonHaze.rgb, 1 - exp(-distance / 2880));
+                half3 tint = HorizonRockColor(input.positionWS, normalize(input.normalWS.xyz), _CoastalSeaLevel, distance, _WorldHorizonStone.rgb, _WorldHorizonHaze.rgb);
                 outColor.rgb = lerp(outColor.rgb, tint, lerp(smoothstep(165, 905, distance), smoothstep(500, 905, distance), .61));
             }
             outColor.rgb = MixFog(outColor.rgb, data.fogCoord);

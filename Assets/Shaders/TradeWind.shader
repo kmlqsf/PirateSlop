@@ -10,6 +10,7 @@ Shader "PirateSlop/TradeWind"
         Tags { "Queue" = "Transparent-1" "RenderType" = "Transparent" "RenderPipeline" = "UniversalPipeline" }
         HLSLINCLUDE
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+        #include "StormHorizon.hlsl"
         TEXTURE2D(_MainTex);
         SAMPLER(sampler_MainTex);
         TEXTURE2D(_CloudBuffer);
@@ -24,6 +25,7 @@ Shader "PirateSlop/TradeWind"
             float4 _Weather, _Sunward, _CloudEye;
             float4x4 _CloudProjection, _CloudInverse;
             float4 _CloudPixel;
+            float4 _FrontCircle;
         CBUFFER_END
         float3 WindPosition(float3 position, float3 normal, float4 shape, out float3 n)
         {
@@ -52,6 +54,7 @@ Shader "PirateSlop/TradeWind"
             Cull Off ZWrite Off ZTest LEqual
             HLSLPROGRAM
             #pragma vertex SkyVertex
+            #pragma target 3.5
             #pragma fragment SkyFragment
             struct SkyPixel
             {
@@ -78,7 +81,11 @@ Shader "PirateSlop/TradeWind"
             half4 SkyFragment(SkyPixel i) : SV_Target
             {
                 float3 ray = normalize(i.ray);
-                clip(ray.y - .002);
+                clip(ray.y-.002);
+                float horizontal = max(.0001,length(ray.xz));
+                float2 eye = _CloudEye.xz - _FrontCircle.xy;
+                float2 direction = ray.xz / horizontal;
+                float cloudRange = StormHorizonRange(eye, direction, _FrontCircle.z);
                 float2 field = ray.xz / (1 + ray.y);
                 float2 drift = _Weather.x * float2(.0016, .00073);
                 half3 noise = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, field * 3.2 - drift).rgb - .5;
@@ -111,7 +118,16 @@ Shader "PirateSlop/TradeWind"
                 cloud = lerp(cloud,half3(.054,.078,.115) + lum * .28,cover);
                 cloud = lerp(cloud, half3(.004,.008,.018) + lum * half3(.018,.026,.046),night);
                 cloud += _Weather.w * half3(.21,.175,.42);
-                half alpha = smoothstep(.01,.99,bank.a) * (.98 - .29*farBank);
+                float lead = min(185, _FrontCircle.z * .16);
+                float altitude = max(1, 675 + _FrontCircle.w - _CloudEye.y);
+                float2 canopy = eye * ray.y + ray.xz * altitude;
+                float clearance = (_FrontCircle.z - lead) * ray.y - length(canopy);
+                float weatherEdge = clearance + 245 * noise.r + 85 * detail.g;
+                float softness = min(820, _FrontCircle.z * .69);
+                half backdrop = _FrontCircle.z > 0 ? 1 - smoothstep(0, softness, weatherEdge) : 0;
+                half close = lerp(1 - smoothstep(550, 4700, cloudRange), 1, smoothstep(.28, .74, ray.y));
+                half shade = _FrontCircle.z > 0 ? (1 - smoothstep(-.72 * softness, 1.15 * softness, weatherEdge)) * (.19 + .78 * close) : 0;
+                half alpha = (1 - backdrop) * smoothstep(.01,.99,bank.a) * (.98 - .29*farBank);
                 alpha *= smoothstep(.002,.047,ray.y) * (1 - smoothstep(.35,.99,cover)) * (1 - .52 * night);
                 half air = (1 - night) * (1 - cover);
                 half seaMist = (1 - smoothstep(.006,.137,ray.y)) * _Atmosphere.y * .21 * air;
@@ -131,6 +147,11 @@ Shader "PirateSlop/TradeWind"
                 half veil = seaMist + shaft;
                 half coverage = alpha + veil*(1-alpha);
                 half3 combined = cloud*alpha + (seaMist*scatter + shaft*sunlight)*(1-alpha);
+                half3 twilight = lerp(half3(.112,.165,.261),half3(.009,.015,.045),close);
+                twilight *= (1 - .93 * night) * (1 + .32 * noise.g);
+                twilight += _Weather.w * half3(.15,.125,.31);
+                combined = lerp(combined, twilight, shade);
+                coverage = lerp(coverage, 1, shade);
                 return half4(combined/max(coverage,.0001),coverage);
             }
             ENDHLSL

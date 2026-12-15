@@ -1,6 +1,6 @@
 # PirateSlop — карта проекта
 
-Снимок файлов: 2026-12-14. Корень: `C:\Users\K\Project`.
+Снимок файлов: 2026-12-15. Корень: `C:\Users\K\Project`.
 
 ## Как пользоваться
 
@@ -12,7 +12,7 @@
 
 ## Полный каталог
 
-Учтено 14660 файлов без `.meta`. Ещё 13167 файлов `.meta` сопровождают ассеты/папки: их путь — путь ассета или папки плюс `.meta`; сохраняй их GUID. Сама карта и её автоматически созданные приложения не входят в подсчёт.
+Учтено 14661 файлов без `.meta`. Ещё 13168 файлов `.meta` сопровождают ассеты/папки: их путь — путь ассета или папки плюс `.meta`; сохраняй их GUID. Сама карта и её автоматически созданные приложения не входят в подсчёт.
 
 | Раздел | Назначение | Файлов |
 | --- | --- | ---: |
@@ -39,7 +39,7 @@
 | [Assets/Scenes](<Docs/ProjectMap/Assets-Scenes.md>) | Сохранённые сцены | 3 |
 | [Assets/Scripts](<Docs/ProjectMap/Assets-Scripts.md>) | Игровой код и редакторские инструменты | 642 |
 | [Assets/Settings](<Docs/ProjectMap/Assets-Settings.md>) | Настройки игровых систем и рендеринга | 60 |
-| [Assets/Shaders](<Docs/ProjectMap/Assets-Shaders.md>) | Шейдеры | 24 |
+| [Assets/Shaders](<Docs/ProjectMap/Assets-Shaders.md>) | Шейдеры | 25 |
 | [Assets/StreamingAssets](<Docs/ProjectMap/Assets-StreamingAssets.md>) | Ресурсы раздела; точный состав — в каталоге | 5 |
 | [Assets/Tests](<Docs/ProjectMap/Assets-Tests.md>) | Исходники проверок | 19 |
 | [Assets/ThirdParty](<Docs/ProjectMap/Assets-ThirdParty.md>) | Сторонние ресурсы | 20 |
@@ -1444,6 +1444,7 @@ CoastalSandSetup.Apply создаёт в12каменных префабах от
 - [Assets/Scripts/World/DistantSceneryRenderer.cs](<Assets/Scripts/World/DistantSceneryRenderer.cs>) — Исходник C#: DistantSceneryRenderer, Batch.
 - [Assets/Scripts/Editor/DistantSceneryBaker.cs](<Assets/Scripts/Editor/DistantSceneryBaker.cs>) — Исходник C#: DistantSceneryBaker.
 - [Assets/Resources/DistantScenery.shader](<Assets/Resources/DistantScenery.shader>) — Шейдер.
+- [Assets/Shaders/StormHorizon.hlsl](<Assets/Shaders/StormHorizon.hlsl>) — Код шейдера.
 - [Assets/Resources/DistantScenery.mat](<Assets/Resources/DistantScenery.mat>) — Материал Unity.
 - [ProjectSettings/TagManager.asset](<ProjectSettings/TagManager.asset>) — Настройки или данные Unity.
 - [Assets/Models/World/MainOceanHorizon/Sea_Lagoon_Cave.asset](<Assets/Models/World/MainOceanHorizon/Sea_Lagoon_Cave.asset>) — Настройки или данные Unity.

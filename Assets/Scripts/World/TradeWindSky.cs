@@ -64,7 +64,10 @@ namespace PirateSlop.World
             if (material == null || volumePass < 0 || camera.orthographic ||
                 camera.cameraType != CameraType.Game && camera.cameraType != CameraType.SceneView) return;
             var sky = TestSkyDayNight.Active;
-            if (sky == null || sky.Overcast >= .995f) return;
+            if (sky == null) return;
+            var storm = StormVolumeController.Instance;
+            bool maskClouds = storm != null && storm.Ready && storm.TestCloudWall;
+            if (!maskClouds && sky.Overcast >= .995f) return;
             var view = camera.worldToCameraMatrix;
             view.SetColumn(3, new Vector4(0, 0, 0, 1));
             var projection = camera.nonJitteredProjectionMatrix * view;
@@ -72,11 +75,14 @@ namespace PirateSlop.World
             material.SetMatrix("_CloudProjection", projection);
             material.SetMatrix("_CloudInverse", projection.inverse);
             material.SetVector("_CloudEye", eye);
+            material.SetVector("_FrontCircle", maskClouds
+                ? new Vector4(storm.CurrentCenter.x, storm.CurrentCenter.z, storm.CurrentRadius, storm.WaterLevel)
+                : Vector4.zero);
             if (!density.IsCreated()) density.Create();
             commands.Clear();
             commands.SetRenderTarget(density);
             commands.ClearRenderTarget(true, true, Color.clear);
-            commands.DrawMesh(volumes, heading, material, 0, volumePass);
+            if (sky.Overcast < .995f) commands.DrawMesh(volumes, heading, material, 0, volumePass);
             context.ExecuteCommandBuffer(commands);
             Graphics.DrawMesh(screen, Matrix4x4.Translate(eye), material, 0, camera, 0, null,
                 ShadowCastingMode.Off, false, null, LightProbeUsage.Off);

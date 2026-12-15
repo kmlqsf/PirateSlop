@@ -21,11 +21,10 @@ SAMPLER(sampler_PirateStormNearNoise);
 #include "StormTestSmokeField.hlsl"
 float StormTestLightningScatter(float3 positionWS,float4 field,float3 normal,float4 flash,int group)
 {
-    if(flash.w<=0.0 || dot(positionWS-flash.xyz,positionWS-flash.xyz)>3364.0)return 0.0;
+    float reach=max(95.0,_StormSmokeFlashChannelEnds[group*6].w);
+    if(dot(positionWS-flash.xyz,positionWS-flash.xyz)>reach*reach)return 0.0;
     float flux=0.0;
-    float3 source=0.0;
-    float2 radial=normalize(positionWS.xz-_StormCenterWater.xz);
-    float3 tangent=float3(-radial.y,0,radial.x);
+    float3 toSource=0.0;
     [unroll] for(int channel=0;channel<6;channel++)
     {
         float4 start=_StormSmokeFlashChannelStarts[group*6+channel];
@@ -33,21 +32,17 @@ float StormTestLightningScatter(float3 positionWS,float4 field,float3 normal,flo
         float along=saturate(dot(positionWS-start.xyz,edge)/max(.001,dot(edge,edge)));
         float3 channelPosition=start.xyz+edge*along;
         float3 separation=channelPosition-positionWS;
-        float sideways=dot(separation,tangent);
-        float distanceSquared=dot(separation,separation)-sideways*sideways*.74;
-        float energy=start.w*(.7/(1.0+distanceSquared*.09)+.3/(1.0+distanceSquared*.019))
-            *(1.0-smoothstep(484.0,1296.0,distanceSquared));
-        flux+=energy;source+=channelPosition*energy;
+        float distanceSquared=dot(separation,separation);
+        float energy=start.w*(.84/(1.0+distanceSquared*.058)+.16/(1.0+distanceSquared*.0028))
+            *(1.0-smoothstep(625.0,4900.0,distanceSquared));
+        flux+=energy;
+        toSource+=separation*energy;
     }
     if(flux<.005)return 0.0;
-    source/=flux;
-    float3 toSource=source-positionWS;
+    toSource/=flux;
     float distanceWS=length(toSource);
-    float3 unusedNormal;
-    float middleDensity=StormTestSmokeField(positionWS+toSource*.55,1.5,false,unusedNormal).r;
-    float opticalDepth=distanceWS*(middleDensity*.7+field.r*.3);
-    float transport=exp(-opticalDepth*.155);
-    float escape=lerp(.35,1.15,saturate(field.a));
+    float transport=exp(-distanceWS*(.012+field.r*.054));
+    float escape=lerp(.26,1.27,saturate(field.a));
     float facing=.55+.45*abs(dot(normal,toSource/max(.001,distanceWS)));
     return flash.w*flux*transport*escape*facing;
 }
@@ -213,14 +208,14 @@ bool StormRayIntervals(float3 origin, float3 direction, float maxDistance, out f
     {
         float2 shell;
         float2 p=origin.xz-_StormCenterWater.xz;
-        if(!StormCylinder(origin.xz-_StormTestSmokeMap.xy,direction.xz,_StormTestSmokeMap.z,shell))return false;
+        if(!StormCylinder(origin.xz-_StormTestSmokeMap.xy,direction.xz,_StormTestSmokeMap.z+STORM_SMOKE_BACK,shell))return false;
         float2 vertical=float2(-1e19,1e19);
         if(abs(direction.y)>.00001)
         {
-            vertical=(float2(StormTestSmokeBottom(),_PirateStormTestClouds.z)-origin.y)/direction.y;
+            vertical=(float2(StormTestSmokeBottom(),_StormCenterWater.y+STORM_SMOKE_HEIGHT)-origin.y)/direction.y;
             vertical=float2(min(vertical.x,vertical.y),max(vertical.x,vertical.y));
         }
-        else if(origin.y<StormTestSmokeBottom() || origin.y>_PirateStormTestClouds.z)return false;
+        else if(origin.y<StormTestSmokeBottom() || origin.y>_StormCenterWater.y+STORM_SMOKE_HEIGHT)return false;
         float begin=max(0.0,max(shell.x,vertical.x));
         float end=min(maxDistance,min(shell.y,vertical.y));
         if(end<=begin)return false;

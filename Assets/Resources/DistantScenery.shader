@@ -11,6 +11,7 @@ Shader "PirateSlop/DistantScenery"
         Tags { "RenderType"="Opaque" "RenderPipeline"="UniversalPipeline" "Queue"="Geometry+10" }
         HLSLINCLUDE
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+        #include "../Shaders/StormHorizon.hlsl"
         CBUFFER_START(UnityPerMaterial)
         float4 _Stone, _Haze;
         float _SeaLevel;
@@ -41,7 +42,7 @@ Shader "PirateSlop/DistantScenery"
         {
             UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
             float distance = Visibility(input);
-            return half4(lerp(_Stone.rgb, _Haze.rgb, 1 - exp(-distance / 2880)), 1);
+            return half4(HorizonRockColor(input.world, SafeNormalize(input.normal), _SeaLevel, distance, _Stone.rgb, _Haze.rgb), 1);
         }
         half4 depth(V input):SV_Target { UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input); Visibility(input); return input.positionCS.z; }
         half4 normals(V input):SV_Target

@@ -16,6 +16,8 @@ namespace PirateSlop
         readonly Vector4[] testLightStarts = new Vector4[TestLightningGroups * 6], testLightEnds = new Vector4[TestLightningGroups * 6];
         readonly float[] testStarted = new float[TestLightningGroups], testThunderAt = new float[TestLightningGroups];
         readonly Vector3[] testPositions = new Vector3[TestLightningGroups];
+        readonly float[] testSpeed = new float[TestLightningGroups], testEcho = new float[TestLightningGroups];
+        readonly float[] testPower = new float[TestLightningGroups], testReach = new float[TestLightningGroups];
         readonly bool[] testShow = new bool[TestLightningGroups];
         readonly LineRenderer[][] testGroups = new LineRenderer[TestLightningGroups][];
         readonly Vector3[][][] testPaths = new Vector3[TestLightningGroups][][];
@@ -27,6 +29,7 @@ namespace PirateSlop
         float nextBoundaryBurst;
         int nextBoundaryGroup = 6;
         uint boundaryRandom = 194731;
+        float lastBoundaryX = -1;
 
         void PrepareTestLightning()
         {
@@ -58,6 +61,8 @@ namespace PirateSlop
                 }
             }
             testPrepared = true;
+            boundaryRandom ^= (uint)System.Environment.TickCount;
+            randomState ^= boundaryRandom;
             ClearTestLightning();
             GameAudio.PrepareTestStormThunder();
             nextTestBurst = Clock + .45f;
@@ -73,7 +78,7 @@ namespace PirateSlop
             var center = new Vector3(storm.CurrentCenter.x, storm.WaterLevel, storm.CurrentCenter.z);
             float mapRadius = ProceduralWorld.Instance.Layout.Radius;
             float floor = Shader.GetGlobalFloat("_PirateStormTestCloudBase");
-            float top = Shader.GetGlobalVector("_PirateStormTestClouds").z;
+            float top = center.y + 195f;
             properties.SetVector("_WeatherCenter", new Vector4(center.x, center.y, center.z, storm.CurrentRadius));
             properties.SetVector(TestBandId, new Vector4(32, mapRadius, floor, top));
             UpdateCullDistance(storm);
@@ -86,24 +91,22 @@ namespace PirateSlop
                     Vector3 target = PickTestLightningTarget(center, storm.CurrentRadius, mapRadius, slot);
                     for (int retry = 0; slot > 0 && retry < 3 && Vector3.SqrMagnitude(target - previous) < 24 * 24; retry++)
                         target = PickTestLightningTarget(center, storm.CurrentRadius, mapRadius, slot);
-                    BeginTestLightning(center, target, floor, top, nextTestGroup + slot);
+                    BeginTestLightning(center, target, floor, top, nextTestGroup + slot, Next01() * .24f);
                     previous = target;
                 }
                 nextTestGroup = nextTestGroup == 0 ? 3 : 0;
             }
             if (Clock >= nextBoundaryBurst)
             {
-                nextBoundaryBurst = Clock + .6f + BoundaryNext01() * .15f;
-                for (int slot = 0; slot < 3; slot++)
-                {
-                    Vector3 target = PickBoundaryLightningTarget(center, storm.CurrentRadius, mapRadius, slot);
-                    uint savedRandom = randomState;
-                    randomState = boundaryRandom;
-                    BeginTestLightning(center, target, floor, top, nextBoundaryGroup + slot);
-                    boundaryRandom = randomState;
-                    randomState = savedRandom;
-                }
-                nextBoundaryGroup = nextBoundaryGroup == 6 ? 9 : 6;
+                float interval = BoundaryNext01();
+                nextBoundaryBurst = Clock + .19f + interval * interval * 1.06f;
+                Vector3 target = PickBoundaryLightningTarget(center, storm.CurrentRadius, mapRadius);
+                uint savedRandom = randomState;
+                randomState = boundaryRandom;
+                BeginTestLightning(center, target, floor, top, nextBoundaryGroup, 0);
+                boundaryRandom = randomState;
+                randomState = savedRandom;
+                if (++nextBoundaryGroup == TestLightningGroups) nextBoundaryGroup = 6;
             }
             Vector4 primary = Vector4.zero, secondary = Vector4.zero;
             var timing = new Vector4(-10, -10, 0, 0);
@@ -113,7 +116,7 @@ namespace PirateSlop
                 float age = Clock - testStarted[group];
                 bool active = age >= 0 && age < 1.1f;
                 var position = testPositions[group];
-                float pulse = active ? TestLightningPulse(age) : 0;
+                float pulse = active ? TestLightningPulse(group, age) : 0;
                 float rangeSq = Vector3.SqrMagnitude(viewer.transform.position - position);
                 bool near = rangeSq < 260 * 260;
                 if (active && near && testShow[group])
@@ -121,24 +124,26 @@ namespace PirateSlop
                 for (int branch = 0; branch < 5; branch++)
                 {
                     var line = testGroups[group][branch];
-                    line.enabled = active && age < .7f && near && pulse > .015f && testShow[group] && testBoltMaterial != null;
+                    line.enabled = active && age < .7f && rangeSq < 1200 * 1200 && age >= branch * .012f &&
+                        pulse > .025f && testShow[group] && testBoltMaterial != null;
                     if (!line.enabled) continue;
                     line.SetPropertyBlock(properties);
-                    var color = new Color(.57f, .19f, 1f, Mathf.Clamp01(pulse * LightningIntensity * (branch == 0 ? 1.8f : 1.1f)));
+                    var color = new Color(.57f, .19f, 1f, Mathf.Clamp01(pulse * LightningIntensity * testPower[group] * (branch == 0 ? 1.8f : 1.1f)));
                     line.startColor = color;
                     line.endColor = new Color(color.r, color.g, color.b, color.a * .75f);
                 }
-                var flash = new Vector4(position.x, position.y, position.z, active ? LightningIntensity : 0);
+                var flash = new Vector4(position.x, position.y, position.z, active ? LightningIntensity * testPower[group] : 0);
                 testFlashes[group] = flash;
+                if (!active) continue;
                 for (int channel = 0; channel < 6; channel++)
                 {
                     var path = testPaths[group][channel < 2 ? 0 : channel - 1];
                     var start = path[channel < 2 ? channel * 16 : 0];
                     var end = path[channel < 2 ? (channel + 1) * 16 : path.Length - 1];
-                    float localAge = age - channel * .014f;
-                    float energy = active && localAge >= 0 ? TestLightningPulse(localAge) + .35f * Mathf.Exp(-localAge * 4.5f) : 0;
+                    float localAge = age - channel * .021f / testSpeed[group];
+                    float energy = active && localAge >= 0 ? TestLightningPulse(group, localAge) + .3f * Mathf.Exp(-localAge * 5f) : 0;
                     testLightStarts[group * 6 + channel] = new Vector4(start.x, start.y, start.z, energy * (channel < 2 ? 1 : .65f));
-                    testLightEnds[group * 6 + channel] = new Vector4(end.x, end.y, end.z, 0);
+                    testLightEnds[group * 6 + channel] = new Vector4(end.x, end.y, end.z, testReach[group]);
                 }
                 if (group == 0) { primary = flash; timing.x = age; timing.z = pulse; }
                 else if (group == 1) { secondary = flash; timing.y = age; timing.w = pulse; }
@@ -163,14 +168,16 @@ namespace PirateSlop
             return (boundaryRandom & 0x00ffffffu) / 16777216f;
         }
 
-        Vector3 PickBoundaryLightningTarget(Vector3 center, float radius, float mapRadius, int slot)
+        Vector3 PickBoundaryLightningTarget(Vector3 center, float radius, float mapRadius)
         {
-            float screenX = (slot + .32f + BoundaryNext01() * .36f) / 3f;
+            float screenX = BoundaryNext01();
+            if (Mathf.Abs(screenX - lastBoundaryX) < .17f) screenX = Mathf.Repeat(screenX + .35f + .3f * BoundaryNext01(), 1);
+            lastBoundaryX = screenX;
             var ray = viewer.ViewportPointToRay(new Vector3(screenX, .56f, 0));
             var direction = new Vector2(ray.direction.x, ray.direction.z).normalized;
             var origin = new Vector2(ray.origin.x, ray.origin.z);
             var zone = new Vector2(center.x, center.z);
-            float boundaryRadius = Mathf.Max(1, radius - 2 + BoundaryNext01() * 6);
+            float boundaryRadius = Mathf.Max(1, radius - 12 + BoundaryNext01() * 24);
             if (direction.sqrMagnitude > .1f && TestCircleSpan(origin, direction, zone, boundaryRadius, out var span))
             {
                 float distance = span.x > 0 ? span.x : span.y;
@@ -202,7 +209,7 @@ namespace PirateSlop
             var zone = new Vector2(center.x, center.z);
             if (slot < 2)
             {
-                float screenX = (slot == 0 ? .18f : .82f) + (Next01() - .5f) * .12f;
+                float screenX = Next01();
                 var ray = viewer.ViewportPointToRay(new Vector3(screenX, .56f, 0));
                 var direction = new Vector2(ray.direction.x, ray.direction.z).normalized;
                 var origin = new Vector2(ray.origin.x, ray.origin.z);
@@ -246,55 +253,75 @@ namespace PirateSlop
             return new Vector3(fallback.x, center.y, fallback.y);
         }
 
-        static float TestLightningPulse(float age)
+        float TestLightningPulse(int group, float age)
         {
-            return .7f * Mathf.Exp(-age * 7) + .65f * Mathf.Exp(-Mathf.Pow((age - .13f) * 20, 2))
-                + .4f * Mathf.Exp(-Mathf.Pow((age - .34f) * 16, 2));
+            float t = age * testSpeed[group];
+            float echo = testEcho[group];
+            float second = (t - .12f - .14f * echo) * 24;
+            float third = (t - .42f) * 17;
+            return Mathf.Exp(-t * 9) + echo * Mathf.Exp(-second * second)
+                + Mathf.Max(0, echo - .55f) * Mathf.Exp(-third * third);
         }
 
-        void BeginTestLightning(Vector3 center, Vector3 target, float floor, float top, int group)
+        void BeginTestLightning(Vector3 center, Vector3 target, float floor, float top, int group, float delay)
         {
             var radial = (target - center).normalized;
             var tangent = new Vector3(-radial.z, 0, radial.x);
             float angle = Next01() * Mathf.PI * 2;
-            float start = Mathf.Lerp(floor, top, .64f + Next01() * .18f);
-            float end = Mathf.Lerp(floor, top, .11f + Next01() * .21f);
-            float drift = (Next01() - .5f) * 9;
+            bool across = Next01() < .36f;
+            float start = Mathf.Lerp(floor + 42, top - 15, Next01());
+            float end = across ? Mathf.Clamp(start + (Next01() - .5f) * 68, floor + 18, top - 10)
+                : Mathf.Lerp(floor + 2, start - 34, Next01() * .68f);
+            float drift = (Next01() < .5f ? -1 : 1) * (across ? 65 + Next01() * 104 : 4 + Next01() * 58);
+            float scale = Mathf.Clamp(Mathf.Sqrt(drift * drift + (start - end) * (start - end)) / 85, .55f, 1.65f);
+            testSpeed[group] = .72f + Next01() * .86f;
+            testEcho[group] = Next01() < .32f ? 0 : .38f + Next01() * .62f;
+            testPower[group] = .64f + Next01() * .82f;
             var main = testPaths[group][0];
             for (int i = 0; i < main.Length; i++)
             {
                 float u = i / (float)(main.Length - 1);
-                float side = drift * u + Mathf.Sin(u * 11 + angle) * 1.4f + (Next01() - .5f) * 1.3f;
-                main[i] = target + radial * ((Next01() - .5f) * 1.6f) + tangent * side
-                    + Vector3.up * (Mathf.Lerp(start, end, u) - target.y);
+                float bend = scale * (Mathf.Sin(u * 11 + angle) * 5 + Mathf.Sin(u * 26 - angle) * 2 + (Next01() - .5f) * 4);
+                float side = drift * (u - .5f) + (across ? 0 : bend);
+                float height = Mathf.Lerp(start, end, u) + (across ? bend : 0);
+                float inset = Mathf.SmoothStep(0, 24, (height - floor) / 180) + (Next01() - .5f) * 4;
+                main[i] = target + radial * inset + tangent * side + Vector3.up * (height - target.y);
             }
             for (int branch = 1; branch < 5; branch++)
             {
                 var path = testPaths[group][branch];
-                var origin = main[Mathf.Clamp(5 + branch * 5 + (int)(Next01() * 4), 4, main.Length - 4)];
+                var origin = main[branch * 6 + (int)(Next01() * 5) - 3];
                 float side = branch % 2 == 0 ? -1 : 1;
-                float length = 5 + Next01() * 5;
+                float length = (10 + Next01() * 22) * scale;
+                float slope = across ? Next01() * 1.7f - 1.2f : -.22f - Next01() * .8f;
+                float phase = Next01() * 6.28f;
                 for (int i = 0; i < path.Length; i++)
                 {
                     float u = i / (float)(path.Length - 1);
-                    path[i] = origin + tangent * (side * u * length + (Next01() - .5f) * u * .8f)
-                        - Vector3.up * u * length * .32f + radial * (Next01() - .5f) * u;
+                    float split = Mathf.Sin(phase + u * 10) * 1.9f + (Next01() - .5f) * 3;
+                    path[i] = origin + tangent * (side * u * length) + Vector3.up * (u * (length * slope + split * scale))
+                        + radial * (Next01() - .5f) * u * 4;
                     path[i].y = Mathf.Clamp(path[i].y, floor + .5f, top - .5f);
                 }
             }
+            testPositions[group] = main[16];
+            float distance = Vector3.Distance(viewer.transform.position, testPositions[group]);
+            float footprint = Mathf.Clamp(distance * .0042f, .22f, 4f);
+            float extent = 0;
             for (int branch = 0; branch < 5; branch++)
             {
                 var line = testGroups[group][branch];
-                line.SetPositions(testPaths[group][branch]);
-                float footprint = Mathf.Clamp(Vector3.Distance(viewer.transform.position, main[12]) * .0014f, .12f, .34f);
+                var path = testPaths[group][branch];
+                line.SetPositions(path);
+                extent = Mathf.Max(extent, (path[0] - main[16]).sqrMagnitude);
+                extent = Mathf.Max(extent, (path[path.Length - 1] - main[16]).sqrMagnitude);
                 line.startWidth = branch == 0 ? Mathf.Max(.20f, footprint) : Mathf.Max(.10f, footprint * .67f);
-                line.endWidth = branch == 0 ? Mathf.Max(.12f, footprint * .75f) : Mathf.Max(.052f, footprint * .38f);
+                line.endWidth = branch == 0 ? Mathf.Max(.12f, footprint * .8f) : Mathf.Max(.052f, footprint * .44f);
             }
-            testStarted[group] = Clock;
-            testPositions[group] = main[12];
-            testShow[group] = Next01() < BoltChance;
-            float distance = Vector3.Distance(viewer.transform.position, testPositions[group]);
-            testThunderAt[group] = distance < 240 ? Clock + Mathf.Max(.035f, distance / 343) : -1;
+            testReach[group] = Mathf.Sqrt(extent) + 72;
+            testStarted[group] = Clock + delay;
+            testShow[group] = Next01() < BoltChance * (across ? .58f : .91f);
+            testThunderAt[group] = distance < 240 ? testStarted[group] + Mathf.Max(.035f, distance / 343) : -1;
         }
 
         void ClearTestLightning()

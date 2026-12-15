@@ -49,7 +49,6 @@ VolumetricRayResult TraceTestSmoke(CloudRay ray)
     result.transmittance=1.0;
     result.meanDistance=FLT_MAX;
     result.invalidRay=true;
-    ray.maxRayLength=min(ray.maxRayLength,_StormSmokeVisibilityRange.y);
     float4 spans;
     if(!StormRayIntervals(ray.originWS,ray.direction,ray.maxRayLength,spans))return result;
 
@@ -57,12 +56,15 @@ VolumetricRayResult TraceTestSmoke(CloudRay ray)
     float transmission=1.0;
     float3 scattering=0.0;
     uint flashMask=0;
-    [unroll] for(int group=0;group<12;group++)
+    float flashRange=1.0-smoothstep(850,2450,spans.x);
+    [loop] for(int group=0;group<12 && flashRange>0;group++)
     {
         float4 flash=_StormSmokeFlashVolumes[group];
+        if(flash.w<=0)continue;
         float along=clamp(dot(flash.xyz-ray.originWS,ray.direction),0.0,ray.maxRayLength);
         float3 separation=flash.xyz-ray.originWS-ray.direction*along;
-        if(flash.w>0.0 && dot(separation,separation)<3364.0) flashMask|=(1u<<group);
+        float reach=max(95.0,_StormSmokeFlashChannelEnds[group*6].w);
+        if(dot(separation,separation)<reach*reach) flashMask|=(1u<<group);
     }
     float4 lightning=SAMPLE_TEXTURE2D_X_LOD(_StormTestLightningEmission,sampler_StormTestLightningEmission,ray.lightningUV,0);
     float lightningDistance=SAMPLE_TEXTURE2D_X_LOD(_StormTestLightningDistance,sampler_StormTestLightningEmission,ray.lightningUV,0).r/max(.00001,lightning.a);
@@ -80,21 +82,30 @@ VolumetricRayResult TraceTestSmoke(CloudRay ray)
         float spanStart=segment==0?spans.x:spans.z;
         float total=segment==0?spans.y-spans.x:spans.w-spans.z;
         if(total<=.001 || transmission<.01)continue;
+        float2 radial=ray.originWS.xz-_StormCenterWater.xz+ray.direction.xz*spanStart;
+        float incidence=abs(dot(radial,ray.direction.xz))/max(.01,length(radial)*length(ray.direction.xz));
+        float smoothRange=lerp(820,1850,smoothstep(.22,.85,incidence));
         float current=0.0;
         float nextStep=.65;
         float previousDensity=0.0;
         [loop] for(int index=0;index<96;index++)
         {
             if(current>=total)break;
-            float desiredStep=clamp(.65+(spanStart+current)*projectionScale*2.0,.65,3.0);
+            float travel=spanStart+current;
+            float altitude=ray.originWS.y+travel*ray.direction.y-_StormCenterWater.y;
+            float high=smoothstep(18.0,170.0,altitude);
+            float distant=1.0-StormSmokeDistanceVisibility(travel);
+            float desiredStep=clamp(.65+travel*projectionScale*2.0,.65,3.0)+high*2.5+distant*lerp(10,5,high);
+            if(altitude>STORM_SMOKE_HEIGHT && ray.direction.y>=0) break;
             float step=min(total-current,max(desiredStep,nextStep));
             if(index>=88) step=max(step,(total-current)/max(1.0,96.0-index));
             float jitter=ray.integrationNoise;
             float distanceWS=spanStart+current+jitter*step;
             float3 positionWS=ray.originWS+ray.direction*distanceWS;
             float3 normal;
-            float pixelWidth=distanceWS*projectionScale*2.0;
-            float4 field=StormTestSmokeField(positionWS,pixelWidth,normal);
+            float softness=smoothstep(310,smoothRange,travel);
+            float pixelWidth=max(distanceWS*projectionScale*2.0,softness*7.0);
+            float4 field=StormTestSmokeField(positionWS,pixelWidth,true,normal,softness);
             if(index<88 && field.r>previousDensity*2.0+.025 && step>desiredStep*3.0)
             {
                 float low=current,high=current+jitter*step;
@@ -102,7 +113,7 @@ VolumetricRayResult TraceTestSmoke(CloudRay ray)
                 {
                     float middle=(low+high)*.5;
                     float3 unusedNormal;
-                    float sampleDensity=StormTestSmokeField(ray.originWS+ray.direction*(spanStart+middle),pixelWidth,false,unusedNormal).r;
+                    float sampleDensity=StormTestSmokeField(ray.originWS+ray.direction*(spanStart+middle),pixelWidth,false,unusedNormal,softness).r;
                     if(sampleDensity>previousDensity*2.0+.025)high=middle;
                     else low=middle;
                 }
@@ -110,33 +121,35 @@ VolumetricRayResult TraceTestSmoke(CloudRay ray)
                 step=min(desiredStep,total-current);
                 distanceWS=spanStart+current+jitter*step;
                 positionWS=ray.originWS+ray.direction*distanceWS;
-                pixelWidth=distanceWS*projectionScale*2.0;
-                field=StormTestSmokeField(positionWS,pixelWidth,normal);
+                pixelWidth=max(distanceWS*projectionScale*2.0,softness*7.0);
+                field=StormTestSmokeField(positionWS,pixelWidth,true,normal,softness);
             }
-            float density=min(1.0,field.r*_DensityMultiplier)*smoothstep(.5,3.5,distanceWS)*StormSmokeDistanceVisibility(distanceWS);
-            float extinction=.14;
+            float density=min(1.0,field.r*_DensityMultiplier)*smoothstep(.5,3.5,distanceWS);
+            float extinction=lerp(.14,.062,high);
             float segmentStart=spanStart+current;
             current+=step;
-            nextStep=field.r>.003?desiredStep:min(18.0,step*1.8);
+            nextStep=field.r>.003?desiredStep:min(18.0+distant*8.0,step*1.8);
             previousDensity=field.r;
             if(!lightningAdded && lightning.a>.001 && lightningDistance>=spanStart && lightningDistance<=segmentStart+step && lightningDistance<ray.maxRayLength)
             {
                 float beforeBolt=clamp(lightningDistance-segmentStart,0.0,step);
-                scattering+=lightning.rgb*StormSmokeDistanceVisibility(lightningDistance)*transmission*exp(-density*extinction*beforeBolt);
+                scattering+=lightning.rgb*flashRange*transmission*exp(-density*extinction*beforeBolt);
                 lightningAdded=true;
             }
             if(density<=CLOUD_DENSITY_TRESHOLD)continue;
-            half selfShadow=exp(-field.r*1.6);
+            half selfShadow=exp(-lerp(field.r,.19+.54*field.g,high*.74)*1.6);
             half sunlight=(.35+.65*saturate(dot(normal,lightDirection)))*selfShadow*saturate(field.a);
             half3 ambient=half3(.009,.012,.016)+half3(.012,.014,.016)*field.a;
             half3 color=ambient+half3(.12,.124,.13)*pow(saturate(sunlight),1.35);
             color+=half3(.003,.00325,.0035)*field.b*selfShadow;
             color*=lerp(.86,1.08,field.g);
-            color*=lerp(.68,1.0,smoothstep(_StormCenterWater.y,_PirateStormTestClouds.z,positionWS.y));
+            float rise=smoothstep(0,STORM_SMOKE_HEIGHT,positionWS.y-_StormCenterWater.y);
+            color*=lerp(half3(.76,.80,.88),half3(1.43,1.65,2.0),rise);
+            color+=half3(.085,.108,.146)*rise*field.a*(.46+.54*sunlight);
             half flash=0;
-            [loop] for(int group=0;group<12;group++)
+            [loop] for(int group=0;group<12 && flashMask!=0;group++)
                 if((flashMask&(1u<<group))!=0) flash+=StormTestLightningScatter(positionWS,field,normal,_StormSmokeFlashVolumes[group],group);
-            color+=_StormLightningColor.rgb*flash*2.0;
+            color+=(_StormLightningColor.rgb+half3(.24,.23,.22)*saturate(flash))*flash*flashRange*2.0;
             float transmittance=exp(-density*extinction*step);
             float contribution=transmission*(1.0-transmittance);
             scattering+=color*contribution;
@@ -156,8 +169,11 @@ VolumetricRayResult TraceTestSmoke(CloudRay ray)
         result.invalidRay=false;
         result.meanDistance=lightningDistance;
     }
-    result.scattering=scattering;
-    result.transmittance=transmission;
+    float haze=1-exp2(-max(0.0,result.meanDistance-480.0)*.00031);
+    half3 horizon=half3(.205,.293,.435)*saturate(dot(sun.color,half3(.28,.59,.13)));
+    float visibility=1-.56*smoothstep(2100,6300,result.meanDistance);
+    result.scattering=lerp(scattering,horizon*(1-transmission),haze*.82)*visibility;
+    result.transmittance=lerp(1.0,transmission,visibility);
     return result;
 }
 

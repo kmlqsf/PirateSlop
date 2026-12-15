@@ -29,6 +29,7 @@ Shader "PirateSlop/Test Storm Lightning"
             float4 _StormCenterWater, _StormBand, _StormShape;
             CBUFFER_END
             #include "../../Game/BRZoneVolumetric/Shaders/StormCloudBoundary.hlsl"
+            #include "../../Game/BRZoneVolumetric/Shaders/StormTestSmokeField.hlsl"
             struct Attributes { float4 positionOS:POSITION; float2 uv:TEXCOORD0; half4 color:COLOR; };
             struct Varyings { float4 positionCS:SV_POSITION; float3 world:TEXCOORD0; float2 uv:TEXCOORD1; half4 color:COLOR; };
             Varyings Vert(Attributes input)
@@ -45,16 +46,19 @@ Shader "PirateSlop/Test Storm Lightning"
                 clip(_WeatherTestBand.w-i.world.y);
                 float cloudRadius=length(i.world.xz-_WeatherCenter.xz)-_WeatherCenter.w;
                 clip(cloudRadius+_WeatherTestBand.x);
-                clip(_WeatherTestBand.y-length(i.world.xz));
+                clip(_WeatherTestBand.y+60*smoothstep(14,79,i.world.y-_WeatherCenter.y)-length(i.world.xz));
                 float3 delta=i.world-_WorldSpaceCameraPos;
                 float distanceWS=length(delta);
-                float near=1-smoothstep(80,260,distanceWS);
+                float near=1-smoothstep(480,1200,distanceWS);
                 float side=abs(i.uv.y*2-1);
-                float core=1-smoothstep(.08,.5,side);
-                float glow=pow(saturate(1-side),1.8);
-                half3 color=i.color.rgb*glow*2+half3(.85,.69,1)*core*5;
+                float core=1-smoothstep(.06,.61,side);
+                float glow=saturate(1-side);
                 float strength=i.color.a*near*glow;
                 clip(strength-.001);
+                float3 unusedNormal;
+                float inside=StormTestSmokeField(i.world,2,false,unusedNormal).r;
+                strength*=smoothstep(0,.085,inside);
+                half3 color=i.color.rgb*glow*1.35+half3(.85,.69,1)*core*3.1;
                 emission=half4(color*strength,strength);
                 weightedDistance=distanceWS*strength;
             }
