@@ -70,6 +70,7 @@
 
 | Файл | Краткое описание |
 | --- | --- |
+| [Assets/Models/Characters/NewPirate/CaptainRefit.fbx](<../../Assets/Models/Characters/NewPirate/CaptainRefit.fbx>) | Модель / анимации FBX; Персонаж, камера и анимации |
 | [Assets/Models/Characters/NewPirate/Climbing Down Wall.fbx](<../../Assets/Models/Characters/NewPirate/Climbing Down Wall.fbx>) | Модель / анимации FBX |
 | [Assets/Models/Characters/NewPirate/Climbing Ladder.fbx](<../../Assets/Models/Characters/NewPirate/Climbing Ladder.fbx>) | Модель / анимации FBX |
 | [Assets/Models/Characters/NewPirate/Crouched Walking.fbx](<../../Assets/Models/Characters/NewPirate/Crouched Walking.fbx>) | Модель / анимации FBX |

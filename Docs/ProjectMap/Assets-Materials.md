@@ -61,6 +61,7 @@
 
 | Файл | Краткое описание |
 | --- | --- |
+| [Assets/Materials/Characters/NewPirate/M_CaptainRefit.mat](<../../Assets/Materials/Characters/NewPirate/M_CaptainRefit.mat>) | Материал Unity; Персонаж, камера и анимации |
 | [Assets/Materials/Characters/NewPirate/M_NewPirate.mat](<../../Assets/Materials/Characters/NewPirate/M_NewPirate.mat>) | Материал Unity |
 | [Assets/Materials/Characters/NewPirate/M_PirateCrimson.mat](<../../Assets/Materials/Characters/NewPirate/M_PirateCrimson.mat>) | Материал Unity; Персонаж, камера и анимации |
 | [Assets/Materials/Characters/NewPirate/M_PirateIvory.mat](<../../Assets/Materials/Characters/NewPirate/M_PirateIvory.mat>) | Материал Unity; Персонаж, камера и анимации |

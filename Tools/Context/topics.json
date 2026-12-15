@@ -573,7 +573,7 @@
       "notes": [
         "AdvancedPlayerController.Spectator: через 1.5 с после смерти автоматически наблюдает живого союзника, ЛКМ переключает; после Eliminated — свободный полёт WASD/Space/Ctrl, Shift ускоряет. Камера перемещается локально, тело остаётся на месте; возрождение возвращает обычное управление. ShipObserverCondition передаёт умершим/выбывшим объекты вне обычного радиуса видимости. Ввод и камера принадлежат локальному игроку; движение наблюдателей и анимации сверять с сетевым состоянием. Камера NetworkPlayer использует сферическое отсечение по слоям на 1000 м; дальняя плоскость вынесена до 5000 м, чтобы поворот камеры не менял дальность видимости. AdvancedPlayerController сохраняет эту настройку при запуске.",
         "Проверять привязку компонентов к NetworkPlayer. Совпадение имён костей не гарантирует совместимость анимаций.",
-        "NetworkPlayer использует Tripo/Mixamo Walking.fbx из NewPirate. Лицо и борода имеют исправленные веса Head; исходник и способ сохранения FBX — Art/Blender/Characters/NewPirate/README.md.",
+        "NetworkPlayer использует сетку CaptainRefit.fbx и прежний скелет с Avatar Walking.fbx. Основной материал M_CaptainRefit, остальные четыре варианта назначены в PlayerAnimatorDriver. Исходный Walking.fbx сохранён. История весов головы и обновлённая модель — Art/Blender/Characters/NewPirate/README.md.",
         "PlayerAnimatorDriver выбирает один из пяти общих материалов по ParticipantId. PirateSlop/Rebuild Pirate Movement пересоздаёт боковые шаги, подкат и подбор для Mixamo, настраивает обратный ход и спуск. Направление движения берётся из MoveVelocity, у наблюдателя спуск определяется по изменению высоты относительно опоры. Подбор запускается при подтверждении SoundCue.Pickup. WeaponArmRig ставит руки третьего лица на штурвал и переносимый сундук.",
         "AdvancedPlayerController: новое нажатие пробела у поверхности воды (глубина ног <= 1.4 м) запускает прыжок с высотой jumpHeight над водой; при подъёме персонаж остаётся в воздушной симуляции. В глубине удержание пробела по-прежнему поднимает пловца. Используются существующие сетевые Swimming/VerticalVelocity без новых полей состояния.",
         "F2 при наличии сетевого ShipV3Features переносит живого локального игрока на RespawnPoint нового корабля в текущей сцене. ServerRpc на NetworkPlayer и ObserversRpc сбрасывают состояние перемещения через Teleport, освобождают механизмы и прикрепляют пассажира к новому кораблю; домашний корабль не меняется.",
@@ -626,6 +626,9 @@
         "Assets/Scripts/Editor/PirateAnimationRetargeter.cs",
         "Assets/Prefabs/Networking/NetworkPlayer.prefab",
         "Assets/Models/Characters/NewPirate/Walking.fbx",
+        "Assets/Models/Characters/NewPirate/CaptainRefit.fbx",
+        "Assets/Materials/Characters/NewPirate/M_CaptainRefit.mat",
+        "Art/Blender/Characters/NewPirate/CaptainRefit.blend",
         "Art/Blender/Characters/NewPirate/Pirate_HeadWeights.blend",
         "Art/Blender/Characters/NewPirate/repair_head_weights.py",
         "Art/Blender/Characters/NewPirate/README.md",

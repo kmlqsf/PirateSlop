@@ -124,6 +124,7 @@
 
 | Файл | Краткое описание |
 | --- | --- |
+| [Art/Blender/Characters/NewPirate/CaptainRefit.blend](<../../Art/Blender/Characters/NewPirate/CaptainRefit.blend>) | Редактируемая сцена Blender; Персонаж, камера и анимации |
 | [Art/Blender/Characters/NewPirate/Pirate_HeadWeights.blend](<../../Art/Blender/Characters/NewPirate/Pirate_HeadWeights.blend>) | Редактируемая сцена Blender; Персонаж, камера и анимации |
 | [Art/Blender/Characters/NewPirate/README.md](<../../Art/Blender/Characters/NewPirate/README.md>) | Документация; Персонаж, камера и анимации |
 | [Art/Blender/Characters/NewPirate/repair_head_weights.py](<../../Art/Blender/Characters/NewPirate/repair_head_weights.py>) | Инструмент Python; Персонаж, камера и анимации |
