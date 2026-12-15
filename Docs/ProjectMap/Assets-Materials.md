@@ -62,7 +62,15 @@
 | Файл | Краткое описание |
 | --- | --- |
 | [Assets/Materials/Characters/NewPirate/M_NewPirate.mat](<../../Assets/Materials/Characters/NewPirate/M_NewPirate.mat>) | Материал Unity |
+| [Assets/Materials/Characters/NewPirate/M_PirateCrimson.mat](<../../Assets/Materials/Characters/NewPirate/M_PirateCrimson.mat>) | Материал Unity; Персонаж, камера и анимации |
+| [Assets/Materials/Characters/NewPirate/M_PirateIvory.mat](<../../Assets/Materials/Characters/NewPirate/M_PirateIvory.mat>) | Материал Unity; Персонаж, камера и анимации |
+| [Assets/Materials/Characters/NewPirate/M_PirateJade.mat](<../../Assets/Materials/Characters/NewPirate/M_PirateJade.mat>) | Материал Unity; Персонаж, камера и анимации |
+| [Assets/Materials/Characters/NewPirate/M_PiratePlum.mat](<../../Assets/Materials/Characters/NewPirate/M_PiratePlum.mat>) | Материал Unity; Персонаж, камера и анимации |
 | [Assets/Materials/Characters/NewPirate/T_NewPirate_MetallicSmoothness.png](<../../Assets/Materials/Characters/NewPirate/T_NewPirate_MetallicSmoothness.png>) | Изображение / текстура |
+| [Assets/Materials/Characters/NewPirate/T_PirateCrimson.png](<../../Assets/Materials/Characters/NewPirate/T_PirateCrimson.png>) | Изображение / текстура; Персонаж, камера и анимации |
+| [Assets/Materials/Characters/NewPirate/T_PirateIvory.png](<../../Assets/Materials/Characters/NewPirate/T_PirateIvory.png>) | Изображение / текстура; Персонаж, камера и анимации |
+| [Assets/Materials/Characters/NewPirate/T_PirateJade.png](<../../Assets/Materials/Characters/NewPirate/T_PirateJade.png>) | Изображение / текстура; Персонаж, камера и анимации |
+| [Assets/Materials/Characters/NewPirate/T_PiratePlum.png](<../../Assets/Materials/Characters/NewPirate/T_PiratePlum.png>) | Изображение / текстура; Персонаж, камера и анимации |
 
 ## Assets/Materials/Characters/Pirate
 

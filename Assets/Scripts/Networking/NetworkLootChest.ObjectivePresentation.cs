@@ -14,6 +14,15 @@ namespace PirateSlop.Networking
         SeaLootState lastPhase;
         bool phaseKnown;
 
+        internal Vector3 CarryGrip(float side)
+        {
+            if (chestCollider is not BoxCollider box)
+                return transform.position + transform.rotation * new Vector3(side * .24f - .19f, .32f, -.32f);
+            var size = box.size;
+            var offset = new Vector3((side > 0 ? .03f : -.4f) * size.x, size.y * .32f, -.5f * size.z);
+            return box.transform.TransformPoint(box.center + offset);
+        }
+
         void UpdateCarriedChestPose()
         {
             var holder = carrier.Value;

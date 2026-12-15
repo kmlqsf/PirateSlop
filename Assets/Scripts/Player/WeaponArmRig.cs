@@ -21,6 +21,9 @@ namespace PirateSlop
         SternCargoPlayerInteraction sternInteraction;
         PirateSlop.Networking.NetworkWeapon sternNetwork;
         float sternGripWeight;
+        float interactionWeight;
+        Vector3 interactionRight, interactionLeft;
+        Quaternion interactionRotation;
         Vector3 sternRightPoint, sternLeftPoint;
         Quaternion sternWrist;
         float whaleGripWeight;
@@ -35,6 +38,7 @@ namespace PirateSlop
         PirateSlop.Networking.NetworkHullRepair repair;
         BalanceStonePlayer balanceStone;
         Transform balanceHips, balanceSpine;
+        Transform interactionHead;
         sealed class Arm
         {
             public Transform Upper, Fore, Hand;
@@ -117,6 +121,7 @@ namespace PirateSlop
             balanceStone = GetComponent<BalanceStonePlayer>();
             balanceHips = BodyRig.GetComponentsInChildren<Transform>(true).FirstOrDefault(t=>t.name=="mixamorig:Hips" || t.name=="Hips");
             balanceSpine = BodyRig.GetComponentsInChildren<Transform>(true).FirstOrDefault(t=>t.name=="mixamorig:Spine" || t.name=="Spine");
+            interactionHead = balanceSpine != null ? balanceSpine.Find("mixamorig:Spine1/mixamorig:Spine2/mixamorig:Neck/mixamorig:Head") : null;
             triggerFingers = ViewArms.GetComponentsInChildren<Transform>(true).Where(t => t.name == "View_Index1.R" || t.name == "View_Index2.R" || t.name == "View_Index3.R").OrderBy(t => t.name).ToArray();
             triggerRest = triggerFingers.Select(t => t.localRotation).ToArray();
             pistolWorldGrip = weapon.WorldPivot.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "GripSocket_Firearm");
@@ -212,6 +217,7 @@ namespace PirateSlop
                 return;
             }
             if (GetComponent<PirateSlop.Networking.NetworkFishing>()?.IsPickingUp == true) return;
+            if (PoseInteraction()) return;
             if (GetComponent<CharacterActions>() is { ControlsEquipment: true }) return;
             if (repair != null && repair.HeldPlank != null)
             {
@@ -272,6 +278,58 @@ namespace PirateSlop
                 left.Solve(point, transform.rotation * gripRotation, transform.TransformPoint(new Vector3(-.65f, 1.05f, .1f)), weight);
             }
         }
+        bool PoseInteraction()
+        {
+            if (motor.IsDead || motor.IsDowned || motor.IsClimbing || motor.IsSwimming || !right.Valid || !left.Valid)
+            {
+                interactionWeight = 0;
+                return false;
+            }
+            var chest = sternNetwork != null ? sternNetwork.CarriedLoot : null;
+            var helm = motor.AnimatedHelm;
+            var wheel = helm != null && helm.IsControlledBy(motor) && helm.StructurallyAvailable ? helm.Wheel : null;
+            bool active = chest != null || wheel != null;
+            if (chest != null)
+            {
+                interactionRight = chest.CarryGrip(1);
+                interactionLeft = chest.CarryGrip(-1);
+                interactionRotation = chest.transform.rotation;
+            }
+            else if (wheel != null)
+            {
+                var axis = wheel.forward;
+                if (Vector3.Dot(axis, transform.forward) < 0) axis = -axis;
+                var up = Vector3.ProjectOnPlane(transform.up, axis).normalized;
+                interactionRotation = Quaternion.LookRotation(axis, up);
+                float phase = Vector3.SignedAngle(up, wheel.up, axis) * Mathf.Deg2Rad;
+                float swing = Mathf.Sin(phase * 4f) * 14f;
+                var center = wheel.position - axis * .07f;
+                interactionRight = center + Quaternion.AngleAxis(-41 + swing, axis) * up * .51f;
+                interactionLeft = center + Quaternion.AngleAxis(41 + swing, axis) * up * .51f;
+            }
+            interactionWeight = Mathf.MoveTowards(interactionWeight, active ? 1 : 0, Time.deltaTime * 8);
+            if (interactionWeight <= 0) return false;
+            if (balanceSpine != null && !motor.IsCrouched)
+            {
+                var middle = (interactionRight + interactionLeft) * .5f;
+                float depth = Vector3.Dot(middle - balanceSpine.position, transform.forward);
+                float lean = chest != null ? 48f : Mathf.Lerp(12f, 46f, Mathf.InverseLerp(.4f, .68f, depth));
+                balanceSpine.rotation = Quaternion.AngleAxis(lean * interactionWeight, transform.right) * balanceSpine.rotation;
+                if (interactionHead != null)
+                    interactionHead.rotation = Quaternion.AngleAxis(-lean * .7f * interactionWeight, transform.right) * interactionHead.rotation;
+            }
+            PoseHand(right, interactionRight, 1);
+            PoseHand(left, interactionLeft, -1);
+            return true;
+        }
+
+        void PoseHand(Arm arm, Vector3 contact, int side)
+        {
+            var wrist = interactionRotation * Quaternion.Euler(90, 0, -side * 80);
+            var pole = arm.Upper.position + transform.right * (.34f * side) - Vector3.up * .45f;
+            arm.Solve(contact - wrist * arm.Palm, wrist, pole, interactionWeight, true);
+        }
+
         void SolveEquipment(Transform item, Arm main, Arm support, Transform basis)
         {
             if (equipment.Staff)

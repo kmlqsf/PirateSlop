@@ -12,7 +12,7 @@
 
 ## Полный каталог
 
-Учтено 14661 файлов без `.meta`. Ещё 13168 файлов `.meta` сопровождают ассеты/папки: их путь — путь ассета или папки плюс `.meta`; сохраняй их GUID. Сама карта и её автоматически созданные приложения не входят в подсчёт.
+Учтено 14678 файлов без `.meta`. Ещё 13185 файлов `.meta` сопровождают ассеты/папки: их путь — путь ассета или папки плюс `.meta`; сохраняй их GUID. Сама карта и её автоматически созданные приложения не входят в подсчёт.
 
 | Раздел | Назначение | Файлов |
 | --- | --- | ---: |
@@ -21,7 +21,7 @@
 | [.opencode](<Docs/ProjectMap/.opencode.md>) | Ресурсы раздела; точный состав — в каталоге | 1 |
 | [Art](<Docs/ProjectMap/Art.md>) | Исходники арта и Blender | 595 |
 | [Assets](<Docs/ProjectMap/Assets.md>) | Ресурсы раздела; точный состав — в каталоге | 2 |
-| [Assets/Animations](<Docs/ProjectMap/Assets-Animations.md>) | Анимации | 38 |
+| [Assets/Animations](<Docs/ProjectMap/Assets-Animations.md>) | Анимации | 46 |
 | [Assets/Audio](<Docs/ProjectMap/Assets-Audio.md>) | Звуковые ресурсы и лицензии | 468 |
 | [Assets/Branding](<Docs/ProjectMap/Assets-Branding.md>) | Оформление проекта | 1 |
 | [Assets/Editor](<Docs/ProjectMap/Assets-Editor.md>) | Редакторские ресурсы | 1 |
@@ -30,14 +30,14 @@
 | [Assets/Game](<Docs/ProjectMap/Assets-Game.md>) | Игровые подсистемы и эффекты | 83 |
 | [Assets/Houidisoft technology](<Docs/ProjectMap/Assets-Houidisoft technology.md>) | Ресурсы раздела; точный состав — в каталоге | 12 |
 | [Assets/JMO Assets](<Docs/ProjectMap/Assets-JMO Assets.md>) | Ресурсы раздела; точный состав — в каталоге | 19 |
-| [Assets/Materials](<Docs/ProjectMap/Assets-Materials.md>) | Материалы | 146 |
+| [Assets/Materials](<Docs/ProjectMap/Assets-Materials.md>) | Материалы | 154 |
 | [Assets/Mirza](<Docs/ProjectMap/Assets-Mirza.md>) | Ресурсы раздела; точный состав — в каталоге | 1 |
 | [Assets/Models](<Docs/ProjectMap/Assets-Models.md>) | Модели и связанные ресурсы | 9703 |
 | [Assets/Plugins](<Docs/ProjectMap/Assets-Plugins.md>) | Плагины | 5 |
 | [Assets/Prefabs](<Docs/ProjectMap/Assets-Prefabs.md>) | Готовые игровые объекты | 149 |
 | [Assets/Resources](<Docs/ProjectMap/Assets-Resources.md>) | Ресурсы, доступные для загрузки по имени | 179 |
 | [Assets/Scenes](<Docs/ProjectMap/Assets-Scenes.md>) | Сохранённые сцены | 3 |
-| [Assets/Scripts](<Docs/ProjectMap/Assets-Scripts.md>) | Игровой код и редакторские инструменты | 642 |
+| [Assets/Scripts](<Docs/ProjectMap/Assets-Scripts.md>) | Игровой код и редакторские инструменты | 643 |
 | [Assets/Settings](<Docs/ProjectMap/Assets-Settings.md>) | Настройки игровых систем и рендеринга | 60 |
 | [Assets/Shaders](<Docs/ProjectMap/Assets-Shaders.md>) | Шейдеры | 25 |
 | [Assets/StreamingAssets](<Docs/ProjectMap/Assets-StreamingAssets.md>) | Ресурсы раздела; точный состав — в каталоге | 5 |
@@ -538,6 +538,7 @@ CannonCarriage.Kick даёт небольшой толчок0.52м/с с обы�
 AdvancedPlayerController.Spectator: через 1.5 с после смерти автоматически наблюдает живого союзника, ЛКМ переключает; после Eliminated — свободный полёт WASD/Space/Ctrl, Shift ускоряет. Камера перемещается локально, тело остаётся на месте; возрождение возвращает обычное управление. ShipObserverCondition передаёт умершим/выбывшим объекты вне обычного радиуса видимости. Ввод и камера принадлежат локальному игроку; движение наблюдателей и анимации сверять с сетевым состоянием. Камера NetworkPlayer использует сферическое отсечение по слоям на 1000 м; дальняя плоскость вынесена до 5000 м, чтобы поворот камеры не менял дальность видимости. AdvancedPlayerController сохраняет эту настройку при запуске.
 Проверять привязку компонентов к NetworkPlayer. Совпадение имён костей не гарантирует совместимость анимаций.
 NetworkPlayer использует Tripo/Mixamo Walking.fbx из NewPirate. Лицо и борода имеют исправленные веса Head; исходник и способ сохранения FBX — Art/Blender/Characters/NewPirate/README.md.
+PlayerAnimatorDriver выбирает один из пяти общих материалов по ParticipantId. PirateSlop/Rebuild Pirate Movement пересоздаёт боковые шаги, подкат и подбор для Mixamo, настраивает обратный ход и спуск. Направление движения берётся из MoveVelocity, у наблюдателя спуск определяется по изменению высоты относительно опоры. Подбор запускается при подтверждении SoundCue.Pickup. WeaponArmRig ставит руки третьего лица на штурвал и переносимый сундук.
 AdvancedPlayerController: новое нажатие пробела у поверхности воды (глубина ног <= 1.4 м) запускает прыжок с высотой jumpHeight над водой; при подъёме персонаж остаётся в воздушной симуляции. В глубине удержание пробела по-прежнему поднимает пловца. Используются существующие сетевые Swimming/VerticalVelocity без новых полей состояния.
 F2 при наличии сетевого ShipV3Features переносит живого локального игрока на RespawnPoint нового корабля в текущей сцене. ServerRpc на NetworkPlayer и ObserversRpc сбрасывают состояние перемещения через Teleport, освобождают механизмы и прикрепляют пассажира к новому кораблю; домашний корабль не меняется.
 Новый корабль использует FollowRopePath у ShipLadder: четыре боковых маршрута к гнёздам и две посадочные сетки, от настоящих нижних вершин мешей до выхода над ограждением. TopSideOffset и TopLean учитывают наклон в двух направлениях; RopeStandOff оставляет пловца снаружи сетки. Для этих маршрутов не создаётся сплошная вертикальная стенка. У посадочных сеток высота маршрута заканчивается на фактическом верхнем ряду без прибавки 1.1 м; выход расположен на поверхности палубы, вычисленной по треугольникам коллайдеров. AdvancedPlayerController использует те же маршруты в существующей сетевой симуляции; прежние лестницы основного корабля сохраняют настройки по умолчанию. После правки проверены только компиляция и edit-mode привязки, игровой онлайн-прогон не выполнялся.
@@ -567,6 +568,23 @@ ShipDeckPassenger учитывает BoardingWalkSurface: перенос по т
 - [Assets/Scripts/ShipDeckPassenger.cs](<Assets/Scripts/ShipDeckPassenger.cs>) — Исходник C#: ShipDeckPassenger.
 - [Assets/Scripts/Networking/NetworkPlayer.cs](<Assets/Scripts/Networking/NetworkPlayer.cs>) — Исходник C#: CaptainInput, CaptainState, NetworkPlayer.
 - [Assets/Scripts/Player/PlayerAnimatorDriver.cs](<Assets/Scripts/Player/PlayerAnimatorDriver.cs>) — Исходник C#: PlayerAnimatorDriver.
+- [Assets/Scripts/Editor/PirateMotionBuilder.cs](<Assets/Scripts/Editor/PirateMotionBuilder.cs>) — Исходник C#: PirateMotionBuilder.
+- [Assets/Animations/Player/PiratePickup.anim](<Assets/Animations/Player/PiratePickup.anim>) — Клип анимации.
+- [Assets/Animations/Player/PirateSlide.anim](<Assets/Animations/Player/PirateSlide.anim>) — Клип анимации.
+- [Assets/Animations/Player/New_WalkingLeft.anim](<Assets/Animations/Player/New_WalkingLeft.anim>) — Клип анимации.
+- [Assets/Animations/Player/New_WalkingRight.anim](<Assets/Animations/Player/New_WalkingRight.anim>) — Клип анимации.
+- [Assets/Animations/Player/New_RunningLeft.anim](<Assets/Animations/Player/New_RunningLeft.anim>) — Клип анимации.
+- [Assets/Animations/Player/New_RunningRight.anim](<Assets/Animations/Player/New_RunningRight.anim>) — Клип анимации.
+- [Assets/Animations/Player/New_CrouchedWalkingLeft.anim](<Assets/Animations/Player/New_CrouchedWalkingLeft.anim>) — Клип анимации.
+- [Assets/Animations/Player/New_CrouchedWalkingRight.anim](<Assets/Animations/Player/New_CrouchedWalkingRight.anim>) — Клип анимации.
+- [Assets/Materials/Characters/NewPirate/M_PirateCrimson.mat](<Assets/Materials/Characters/NewPirate/M_PirateCrimson.mat>) — Материал Unity.
+- [Assets/Materials/Characters/NewPirate/T_PirateCrimson.png](<Assets/Materials/Characters/NewPirate/T_PirateCrimson.png>) — Изображение / текстура.
+- [Assets/Materials/Characters/NewPirate/M_PirateJade.mat](<Assets/Materials/Characters/NewPirate/M_PirateJade.mat>) — Материал Unity.
+- [Assets/Materials/Characters/NewPirate/T_PirateJade.png](<Assets/Materials/Characters/NewPirate/T_PirateJade.png>) — Изображение / текстура.
+- [Assets/Materials/Characters/NewPirate/M_PiratePlum.mat](<Assets/Materials/Characters/NewPirate/M_PiratePlum.mat>) — Материал Unity.
+- [Assets/Materials/Characters/NewPirate/T_PiratePlum.png](<Assets/Materials/Characters/NewPirate/T_PiratePlum.png>) — Изображение / текстура.
+- [Assets/Materials/Characters/NewPirate/M_PirateIvory.mat](<Assets/Materials/Characters/NewPirate/M_PirateIvory.mat>) — Материал Unity.
+- [Assets/Materials/Characters/NewPirate/T_PirateIvory.png](<Assets/Materials/Characters/NewPirate/T_PirateIvory.png>) — Изображение / текстура.
 - [Assets/Scripts/Player/FirstPersonModelVisibility.cs](<Assets/Scripts/Player/FirstPersonModelVisibility.cs>) — Исходник C#: FirstPersonModelVisibility.
 - [Assets/Scripts/Editor/PirateAnimationRetargeter.cs](<Assets/Scripts/Editor/PirateAnimationRetargeter.cs>) — Исходник C#: PirateAnimationRetargeter.
 - [Assets/Prefabs/Networking/NetworkPlayer.prefab](<Assets/Prefabs/Networking/NetworkPlayer.prefab>) — Префаб Unity.

@@ -52,6 +52,7 @@ namespace PirateSlop.Networking
         bool bound;
         CaptainState observerState;
         bool hasObserverState;
+        public float ObservedClimbDirection { get; private set; }
         Vector3 visualLocalPosition;
         Rigidbody visualPlatform;
         Transform graphicsRoot;
@@ -129,6 +130,7 @@ namespace PirateSlop.Networking
         }
         public override void OnStartClient()
         {
+            GetComponent<PlayerAnimatorDriver>().ApplyAppearance(ParticipantId.Value);
             if (!string.IsNullOrEmpty(effectConfig.Value)) RoguelikeTuning.Receive(effectConfig.Value);
             motor.ConfigureNetwork(IsOwner && !SessionController.Instance.Automated);
             if (IsOwner)
@@ -329,6 +331,12 @@ namespace PirateSlop.Networking
             // client receives prediction reconciliation instead.
             if (IsOwner || IsServerInitialized || state.TeleportRevision < DeveloperTeleportRevision) return;
             if (state.TeleportRevision > DeveloperTeleportRevision) ApplyDeveloperTeleport(state.Player, state.Platform, state.TeleportRevision);
+            if (state.Player.Climbing && hasObserverState && observerState.Player.Climbing && state.Platform == observerState.Platform)
+            {
+                float dy = state.Platform != null ? state.RelativePosition.y - observerState.RelativePosition.y : state.Player.Position.y - observerState.Player.Position.y;
+                if (Mathf.Abs(dy) > .002f) ObservedClimbDirection = Mathf.Sign(dy);
+            }
+            else ObservedClimbDirection = 1f;
             observerState = state;
             hasObserverState = true;
             receivedSnapshots++;

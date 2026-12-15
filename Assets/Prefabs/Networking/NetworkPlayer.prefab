@@ -4806,6 +4806,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9b262a4dc4b935a4197c0527bd4f788c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PirateSlop.PlayerAnimatorDriver
+  pirate: {fileID: 1514819420431820895}
+  outfits:
+  - {fileID: 2100000, guid: 738297030b77d204397f32d5e5aa5dab, type: 2}
+  - {fileID: 2100000, guid: c94886e02cc9e5242a1752f8a8fab6e5, type: 2}
+  - {fileID: 2100000, guid: 9883299fbdc9a4741a3c6becf72e1584, type: 2}
+  - {fileID: 2100000, guid: 0bcd93c2b56c5e340b76f478d374c4f7, type: 2}
+  - {fileID: 2100000, guid: 65edbf50c8424e7479fca4aa9e494650, type: 2}
 --- !u!114 &3938974910654873555
 MonoBehaviour:
   m_ObjectHideFlags: 0

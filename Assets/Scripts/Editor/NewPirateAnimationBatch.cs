@@ -59,6 +59,7 @@ namespace PirateSlop.EditorTools
 
                 // 2. Configure Animator Controller
                 ConfigureController();
+                PirateMotionBuilder.Rebuild();
 
                 AssetDatabase.SaveAssets();
                 Debug.Log("[NewPirateAnimationBatch] Controller configured successfully.");
@@ -224,8 +225,6 @@ namespace PirateSlop.EditorTools
             var land = AssetDatabase.LoadAssetAtPath<AnimationClip>(AnimFolder + "/New_Landing.anim");
             var crouchIdle = AssetDatabase.LoadAssetAtPath<AnimationClip>(AnimFolder + "/New_CrouchIdle.anim");
             var crouchWalk = AssetDatabase.LoadAssetAtPath<AnimationClip>(AnimFolder + "/New_CrouchedWalking.anim");
-            var climbUp = AssetDatabase.LoadAssetAtPath<AnimationClip>(AnimFolder + "/New_LadderClimbUp.anim");
-            var climbDown = AssetDatabase.LoadAssetAtPath<AnimationClip>(AnimFolder + "/New_LadderClimbDown.anim");
             var swim = AssetDatabase.LoadAssetAtPath<AnimationClip>(AnimFolder + "/New_Swimming.anim");
             var treadWater = AssetDatabase.LoadAssetAtPath<AnimationClip>(AnimFolder + "/New_TreadWater.anim");
             var slash1 = AssetDatabase.LoadAssetAtPath<AnimationClip>(AnimFolder + "/New_SwordSlash1.anim");
@@ -242,7 +241,7 @@ namespace PirateSlop.EditorTools
             if (crouchState != null)
             {
                 var crouchTree = crouchState.motion as BlendTree;
-                if (crouchTree != null)
+                if (crouchTree != null && !(crouchTree.children.Length > 1 && crouchTree.children[1].motion is BlendTree))
                 {
                     crouchTree.children = new ChildMotion[]
                     {
@@ -264,18 +263,8 @@ namespace PirateSlop.EditorTools
             var ladderState = baseSm.states.FirstOrDefault(s => s.state.name == "LadderClimb").state;
             if (ladderState != null)
             {
-                var ladderTree = new BlendTree
-                {
-                    name = "LadderClimbTree",
-                    blendType = BlendTreeType.Simple1D,
-                    blendParameter = "ClimbSpeed",
-                    useAutomaticThresholds = false
-                };
-                ladderTree.AddChild(climbDown, -1f);
-                ladderTree.AddChild(climbUp, 1f);
                 if (!controller.parameters.Any(p => p.name == "ClimbMotionSpeed"))
                     controller.AddParameter("ClimbMotionSpeed", AnimatorControllerParameterType.Float);
-                ladderState.motion = ladderTree;
                 ladderState.speedParameterActive = true;
                 ladderState.speedParameter = "ClimbMotionSpeed";
                 EditorUtility.SetDirty(ladderState);

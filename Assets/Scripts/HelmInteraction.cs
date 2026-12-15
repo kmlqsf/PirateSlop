@@ -58,6 +58,7 @@ public class HelmInteraction : MonoBehaviour
         if (!IsControlledBy(candidate) && upperGripDriver != candidate && GetComponentInParent<PirateSlop.Experimental.UpperDestructionV2>() is { } upper && !upper.CanGrabHelm(candidate)) return false;
 #endif
         player = candidate; IsControlling = true; lastGrip = Time.time;
+        candidate.AnimatedHelm = this;
         var participant = candidate.GetComponent<PirateSlop.Networking.NetworkPlayer>();
         if (participant != null && participant.IsServerInitialized && !participant.IsBot.Value) LastHumanControlTime = Time.time;
         return true;
@@ -71,7 +72,12 @@ public class HelmInteraction : MonoBehaviour
 #endif
         rudder = Mathf.Clamp(rudder - Mathf.Clamp(degrees, -180f, 180f) * UpgradeResponse / (360f * wheelTurnsToFullSteer), -1f, 1f);
     }
-    public void ReleaseControl() { IsControlling = false; player = null; }
+    public void ReleaseControl()
+    {
+        if (player != null && player.AnimatedHelm == this) player.AnimatedHelm = null;
+        IsControlling = false;
+        player = null;
+    }
     public bool MonkeyAdjust(float delta)
     {
         var ship = GetComponentInParent<PirateSlop.Networking.NetworkShip>();
@@ -85,7 +91,9 @@ public class HelmInteraction : MonoBehaviour
     }
     public void Restore(float value, bool controlling, AdvancedPlayerController driver)
     {
+        if (player != null && player.AnimatedHelm == this && (!controlling || player != driver)) player.AnimatedHelm = null;
         rudder = value; player = driver; IsControlling = controlling;
+        if (controlling && driver != null) driver.AnimatedHelm = this;
     }
     public void ValidateGrip()
     {

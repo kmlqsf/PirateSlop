@@ -352,7 +352,11 @@ namespace PirateSlop.Networking
             else if (!IsEating && chewing.isPlaying) chewing.Stop();
         }
         [ObserversRpc(RunLocally = true)]
-        void SoundObserversRpc(SoundCue cue, Vector3 point) => GameAudio.Play(cue, point, 1f, IsOwner && cue == SoundCue.FishingBite);
+        void SoundObserversRpc(SoundCue cue, Vector3 point)
+        {
+            if (cue == SoundCue.Pickup) GetComponent<PlayerAnimatorDriver>()?.PlayPickup();
+            GameAudio.Play(cue, point, 1f, IsOwner && cue == SoundCue.FishingBite);
+        }
         void LateUpdate()
         {
             if (!IsClientInitialized) return;

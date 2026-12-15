@@ -150,6 +150,7 @@
 | [Assets/Scripts/Editor/ParrotBellSetup.cs](<../../Assets/Scripts/Editor/ParrotBellSetup.cs>) | Исходник C#: ParrotBellSetup |
 | [Assets/Scripts/Editor/PirateAnimationRetargeter.cs](<../../Assets/Scripts/Editor/PirateAnimationRetargeter.cs>) | Исходник C#: PirateAnimationRetargeter; Персонаж, камера и анимации |
 | [Assets/Scripts/Editor/PirateCharacterImport.cs](<../../Assets/Scripts/Editor/PirateCharacterImport.cs>) | Исходник C#: PirateCharacterImport; Модели и Blender |
+| [Assets/Scripts/Editor/PirateMotionBuilder.cs](<../../Assets/Scripts/Editor/PirateMotionBuilder.cs>) | Исходник C#: PirateMotionBuilder; Персонаж, камера и анимации |
 | [Assets/Scripts/Editor/PiratePlayerSceneSetup.cs](<../../Assets/Scripts/Editor/PiratePlayerSceneSetup.cs>) | Исходник C#: PiratePlayerSceneSetup |
 | [Assets/Scripts/Editor/PirateWeaponSetup.cs](<../../Assets/Scripts/Editor/PirateWeaponSetup.cs>) | Исходник C#: PirateWeaponSetup |
 | [Assets/Scripts/Editor/PlatformingEventSetup.cs](<../../Assets/Scripts/Editor/PlatformingEventSetup.cs>) | Исходник C#: PlatformingEventSetup, Surface, RouteNode; Лестница контрабандистов — морской платформинг |

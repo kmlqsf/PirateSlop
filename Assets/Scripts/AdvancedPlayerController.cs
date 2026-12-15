@@ -176,6 +176,8 @@ public partial class AdvancedPlayerController : MonoBehaviour
     float crouchBlend;
     public float CrouchBlend => crouchBlend;
     public float PlanarSpeed { get; private set; }
+    public Vector3 AnimationVelocity { get; private set; }
+    public HelmInteraction AnimatedHelm { get; internal set; }
     public bool InputActive => !IsFrozen && !RoguelikeUpgradeUI.BlocksInput && ActiveParrot == null && !BellPullLocked && !ShipActivityLocked && !DeveloperMenu.IsOpen && !BotDebugPanel.ConsumedInput && !ShipSpyglassView.IsViewing && local && !IsDead && !IsDowned && !(GetComponent<PlayerKnockdown>()?.IsRecovering ?? false) && Cursor.lockState == CursorLockMode.Locked;
     public Camera PlayerCamera => playerCamera;
     void Awake()
@@ -547,6 +549,7 @@ public partial class AdvancedPlayerController : MonoBehaviour
             moveVelocity = Vector3.MoveTowards(moveVelocity, target, rate * dt);
         }
         var planar = moveVelocity;
+        AnimationVelocity = planar;
         PlanarSpeed = planar.magnitude;
         if (grounded && deckPassenger != null && deckPassenger.Support != null && deckPassenger.Support.TryGetComponent<PirateSlop.WhaleLootPoint>(out var whaleSupport)) planar += whaleSupport.SlipVelocity(command.Crouch);
         if (solidGround) airJumpUsed = false;
@@ -835,6 +838,7 @@ public partial class AdvancedPlayerController : MonoBehaviour
     }
     public void ApplyAnimationState(PlayerState s)
     {
+        AnimationVelocity = s.MoveVelocity;
         SetDeveloperNoclip(s.DeveloperNoclip);
         PlanarSpeed = s.PlanarSpeed; IsGrounded = s.Grounded; verticalVelocity = s.VerticalVelocity;
         IsSwimming = s.Swimming; swimVelocity = s.SwimVelocity; Breath = s.Swimming ? s.Breath : breathSeconds;
